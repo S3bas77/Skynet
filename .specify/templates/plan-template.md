@@ -31,7 +31,16 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **Spec-First Delivery**: Link the plan to the governing `spec.md` and confirm
+  the plan only implements scoped, documented requirements.
+- **Independent, Testable Increments**: Show how the selected structure keeps
+  the highest-priority story independently implementable and verifiable.
+- **Verification Before Merge**: List the automated tests and/or manual
+  validation steps required before merge for this feature.
+- **Template and Context Synchronization**: Identify any templates, commands,
+  or agent-context artifacts that must change alongside this work.
+- **Simplicity and Traceable Decisions**: Record every justified complexity in
+  the table below; if none exist, state that explicitly.
 
 ## Project Structure
 

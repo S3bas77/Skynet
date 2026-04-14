@@ -126,3 +126,14 @@
 - [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
 - [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
 - [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+
+## Constitution Alignment *(mandatory)*
+
+- **Spec-First Delivery**: [Link this feature back to the user request and
+  identify the in-scope outcome.]
+- **Independent Increment**: [State the smallest valuable slice and how it can
+  be demonstrated on its own.]
+- **Verification Plan**: [List the required automated tests and/or the manual
+  validation path if automation is not practical.]
+- **Synchronization Impact**: [Note any templates, commands, docs, or generated
+  context files that must change with this feature, or state "None".]
