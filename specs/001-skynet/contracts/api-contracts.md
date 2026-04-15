@@ -201,6 +201,30 @@ Unblock user.
 
 **Permissions**: admin
 
+#### POST /api/users/:id/reactivate
+Reactivate a deactivated or pending_deletion user back to active status.
+
+**Response** (200):
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "username": "student1",
+    "full_name": "Juan Pérez",
+    "email": "juan@university.edu",
+    "role": "student",
+    "status": "active",
+    "is_group_account": false,
+    "updated_at": "2026-04-14T10:30:00Z"
+  }
+}
+```
+
+**Permissions**: admin
+
+**Errors**: 400 (user not in deactivated/pending_deletion status), 404 (user not found)
+
 #### POST /api/users/:id/reset-password
 Reset user password.
 

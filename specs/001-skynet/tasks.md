@@ -67,16 +67,16 @@ description: "Generated task list for SkyNet feature implementation"
 
 ## Phase 4: User Story 2 - Administrator Manages Users (P0)
 
-- [ ] T039 [US2] Create user service in `backend/src/services/user.service.ts` for create, read, update, delete, block, unblock operations; password reset generates temporary password and sets must_change_password flag
-- [ ] T040 [US2] Create user controller in `backend/src/controllers/user.controller.ts` exposing CRUD, block/unblock actions, and reset-password (returns temporary password only)
-- [ ] T041 [US2] Create user routes in `backend/src/routes/user.routes.ts` with `GET /api/users`, `GET /api/users/:id`, `POST /api/users`, `PUT /api/users/:id`, `DELETE /api/users/:id`, `POST /api/users/:id/block`, `POST /api/users/:id/unblock`, `POST /api/users/:id/reset-password` (returns temporary password)
+- [ ] T039 [US2] Create user service in `backend/src/services/user.service.ts` for create, read, update, delete, block, unblock, and reactivate operations; password reset generates temporary password and sets must_change_password flag; reactivate changes status from deactivated/pending_deletion to active
+- [ ] T040 [US2] Create user controller in `backend/src/controllers/user.controller.ts` exposing CRUD, block/unblock/reactivate actions, and reset-password (returns temporary password only)
+- [ ] T041 [US2] Create user routes in `backend/src/routes/user.routes.ts` with `GET /api/users`, `GET /api/users/:id`, `POST /api/users`, `PUT /api/users/:id`, `DELETE /api/users/:id`, `POST /api/users/:id/block`, `POST /api/users/:id/unblock`, `POST /api/users/:id/reactivate`, `POST /api/users/:id/reset-password` (returns temporary password)
 - [ ] T042 [US2] Add backend user validation in `backend/src/validators/user.validator.ts` including unique username/email, role restrictions (teachers cannot create/edit admin users, can only create teacher/student roles), and last admin protection
 - [ ] T043 [US2] Create frontend user list page in `frontend/src/pages/UserListPage.tsx` with filters for role and status; hide admin users from teacher view
 - [ ] T044 [US2] Create frontend user form page in `frontend/src/pages/UserFormPage.tsx` for create/edit with role-based field restrictions (admins: all fields; teachers: username/full_name/email/role on creation, full_name/email on edit)
 - [ ] T045 [US2] Create frontend user service in `frontend/src/services/userService.ts` for user API calls with role-based permission checking
 - [ ] T046 [US2] Create frontend components `frontend/src/components/UserTable.tsx` and `frontend/src/components/UserStatusBadge.tsx`
 - [ ] T047 [US2] Create frontend password change modal in `frontend/src/components/PasswordChangeModal.tsx` for mandatory password change after reset or first login
-- [ ] T048 [US2] Create backend integration tests in `backend/tests/integration/users.test.ts` for creation, block/unblock, delete, password reset (temporary password generation), must_change_password flow, and last-admin deletion protection
+- [ ] T048 [US2] Create backend integration tests in `backend/tests/integration/users.test.ts` for creation, block/unblock/reactivate, delete, password reset (temporary password generation), must_change_password flow, and last-admin deletion protection
 - [ ] T049 [US2] Create frontend unit tests in `frontend/tests/unit/components/UserTable.test.tsx`
 - [ ] T050 [US2] Create frontend E2E test in `frontend/tests/e2e/user-management.test.ts` for admin user CRUD flow
 - [ ] T050a [US2] Create frontend password change page in `frontend/src/pages/PasswordChangePage.tsx` for mandatory password change flow triggered by must_change_password JWT flag
@@ -110,7 +110,7 @@ description: "Generated task list for SkyNet feature implementation"
 - [ ] T069 [US5] Create inactivity service in `backend/src/services/inactivity.service.ts` to evaluate and update user status: deactivated after 90+ days of no activity from `last_activity_at`, pending_deletion after 180+ additional days of no activity from `deactivated_at`; service reads `last_activity_at` to determine inactivity (no longer updates this field; activity.middleware.ts handles updates)
 - [ ] T070 [US5] Create scheduled inactivity job in `backend/src/jobs/inactivity.job.ts` or `backend/src/services/inactivityJob.ts`
 - [ ] T072 [US5] Create backend unit tests in `backend/tests/unit/services/inactivity.service.test.ts`
-- [ ] T073 [US5] Create backend integration tests in `backend/tests/integration/inactivity.test.ts` for status transitions and login rejection
+- [ ] T073 [US5] Create backend integration tests in `backend/tests/integration/inactivity.test.ts` for status transitions (active → deactivated → pending_deletion), login rejection for deactivated/pending_deletion users, and admin reactivate flow (deactivated/pending_deletion → active)
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 

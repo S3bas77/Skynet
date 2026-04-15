@@ -94,7 +94,7 @@ As an administrator, I want the system to automatically detect inactive users an
 
 1. **Given** a user has been inactive for 90+ days (no activity since `last_activity_at`), **When** the system evaluates inactivity, **Then** user status changes to deactivated (and `deactivated_at` is set).
 2. **Given** a deactivated user has been inactive for 180+ additional days (no activity since `deactivated_at`), **When** evaluated, **Then** status changes to pending_deletion.
-3. **Given** a deactivated user, **When** admin reactivates, **Then** status returns to active and user can log in.
+3. **Given** a deactivated user, **When** admin calls `POST /api/users/:id/reactivate`, **Then** status returns to active (and admin can see the user in list or use reactivate endpoint in user management interface), and user can log in.
 4. **Given** deactivated or pending_deletion user, **When** they try to log in, **Then** login is rejected.
 
 ### Edge Cases
