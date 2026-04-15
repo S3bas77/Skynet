@@ -37,6 +37,12 @@ description: "Generated task list for SkyNet feature implementation"
 - [ ] T022 Configure backend Jest runner in `backend/jest.config.ts` and initial unit test setup in `backend/tests/unit/sample.test.ts`
 - [ ] T023 Configure frontend Vitest runner in `frontend/vite.config.ts` and initial unit test setup in `frontend/tests/unit/sample.test.ts`
 - [ ] T023a [Foundational] Add activity tracking middleware in `backend/src/middleware/activity.middleware.ts` to update user `last_activity_at` asynchronously on successful authenticated requests (excludes login, logout, password-change endpoints); must run after auth middleware but not block request response
+- [ ] T023b [Foundational] Configure Redux Toolkit store in `frontend/src/store/store.ts` with slices: AuthSlice (token, user, loginStatus), UserSlice (userList, filters, selectedUser), UISlice (loadingState, modals, notifications), RoleSlice (currentRole, permissions); include Redux DevTools middleware
+- [ ] T023c [Foundational] Create Axios API client at `frontend/src/services/apiClient.ts` with baseURL configuration, request interceptor (inject JWT from Redux store), response interceptor (handle 401/403 errors and dispatch logout action), timeout configuration (30 seconds)
+- [ ] T023d [Foundational] Configure React Router at `frontend/src/routes/appRoutes.tsx` with public routes (/login), protected routes (dashboard, users, groups, audit-logs), role-based access control guards, redirect logic for unauthorized access
+- [ ] T023e [Foundational] Set up Tailwind CSS configuration at `frontend/tailwind.config.js` and `frontend/src/styles/globals.css` with custom color palette, spacing, typography; integrate with Vite build process
+- [ ] T023f [Foundational] Create reusable UI components in `frontend/src/components/`: Button, Input, Select, Table, Modal, Card, FormGroup, FormError with Tailwind CSS styling and TypeScript types
+- [ ] T023g [Foundational] Configure React Hook Form integration in `frontend/src/utils/formHelpers.ts` with custom validation helpers, Spanish error messages, form field mapping for login, user CRUD, and group management forms
 
 ## Phase 3: User Story 1 - Administrator Authenticates and Views Dashboard (P0)
 
@@ -51,12 +57,13 @@ description: "Generated task list for SkyNet feature implementation"
 - [ ] T030 [US1] Create metrics service in `backend/src/services/metrics.service.ts` that collects or mocks server metrics and returns ServerSnapshot data
 - [ ] T031 [US1] Create dashboard service in `backend/src/services/dashboard.service.ts` that manages ServerSnapshot caching (30-second freshness), calls MetricsService when needed, and returns combined metrics + user/group counts
 - [ ] T032 [US1] Create dashboard route in `backend/src/routes/dashboard.routes.ts` implementing `GET /api/dashboard`
-- [ ] T033 [US1] Create frontend auth context in `frontend/src/contexts/AuthContext.tsx` for token state management; implement token storage in localStorage; implement token retrieval and include in Authorization header for all API requests
-- [ ] T034 [US1] Create login page in `frontend/src/pages/LoginPage.tsx` with Spanish validation messages; handle login response by storing JWT token in localStorage and redirecting to dashboard (or password change page if must_change_password=true)
-- [ ] T035 [US1] Create dashboard page in `frontend/src/pages/DashboardPage.tsx` to display server metrics, user totals, and group totals with fallback text `No disponible` for missing/null values
-- [ ] T036 [US1] Add dashboard route to frontend routing in `frontend/src/routes/appRoutes.tsx`
+- [ ] T033 [US1] Create Redux AuthSlice thunk `loginUser` in `frontend/src/store/slices/authSlice.ts` that calls `/api/auth/login`, stores JWT token in localStorage, dispatches AuthSlice.setUser with user info, handles errors with Spanish messages
+- [ ] T033a [US1] Create Axios auth service at `frontend/src/services/authService.ts` with login and logout methods that return promises; integration with Redux thunks for state management
+- [ ] T034 [US1] Create login page in `frontend/src/pages/LoginPage.tsx` using React Hook Form for username/email and password validation, Tailwind CSS for styling, Spanish validation messages, dispatch loginUser thunk on submit, redirect to dashboard on success or password-change page if must_change_password=true
+- [ ] T035 [US1] Create dashboard page in `frontend/src/pages/DashboardPage.tsx` using Redux selector to get user info, display server metrics from API with fallback text `No disponible`, show user counts and group counts, use Tailwind CSS cards and grid layout
+- [ ] T036 [US1] Add ProtectedRoute component at `frontend/src/routes/ProtectedRoute.tsx` that checks Redux auth state, verifies user role for route access, redirects unauthorized users to login or dashboard
 - [ ] T037 [US1] Create backend integration tests in `backend/tests/integration/auth-dashboard.test.ts` for login (token generation and format), protected route access with valid token (200 OK), expired token (401 Unauthorized), invalid token signature (401 Unauthorized), logout action (audit log created), and dashboard metrics response
-- [ ] T038 [US1] Create frontend E2E test in `frontend/tests/e2e/login-dashboard.test.ts` for successful login (token stored and user redirected), token expiration (401 error triggers logout), and logout behavior (token removed, redirect to login)
+- [ ] T038 [US1] Create frontend E2E test in `frontend/tests/e2e/login-dashboard.test.ts` using Playwright for successful login (JWT stored in localStorage, Redux auth state updated, user redirected), token expiration (401 error triggers logout in Redux), logout behavior (token removed from localStorage, Redux state cleared, redirect to login)
 
 ## Phase 4: User Story 2 - Administrator Manages Users (P0)
 
@@ -117,14 +124,14 @@ description: "Generated task list for SkyNet feature implementation"
 
 ## Dependencies & Execution Order
 
-- Phase 1 Setup: no dependencies, start immediately.
-- Phase 2 Foundational: depends on Phase 1.
-- Phase 3 US1 Authentication and Dashboard: depends on Phase 2; includes login status validation (T027a) as foundational auth logic.
-- Phase 4 US2 User Management: depends on Phase 2 and US1 authentication/authorization.
-- Phase 5 US3 Audit Logs: depends on Phase 2 and user action hooks from US2 and US4.
-- Phase 6 US4 Groups: depends on Phase 2 and US2 user entity readiness.
-- Phase 7 US5 Inactivity Detection: depends on Phase 2 and T027a (login status validation already complete in Phase 3).
-- Phase 8 Polish: depends on all previous phases.
+- Phase 1 Setup: no dependencies, start immediately (initialize projects, configure tools).
+- Phase 2 Foundational: depends on Phase 1 (database, backend middleware, frontend Redux/Axios/Router/Tailwind/React Hook Form setup).
+- Phase 3 US1 Authentication and Dashboard: depends on Phase 2 completion (backend auth routes + frontend Redux auth, login page, dashboard).
+- Phase 4 US2 User Management: depends on Phase 2 and Phase 3 auth + authorization infrastructure.
+- Phase 5 US3 Audit Logs: depends on Phase 2 and user action hooks from Phase 4.
+- Phase 6 US4 Groups: depends on Phase 2 and Phase 4 user entity readiness.
+- Phase 7 US5 Inactivity Detection: depends on Phase 2 and Phase 3 (activity tracking middleware and login validation).
+- Phase 8 Polish: depends on all previous phases (final tests, documentation, endpoint verification).
 
 ## Parallel Opportunities
 

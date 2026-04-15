@@ -16,10 +16,16 @@ SkyNet is a web administrative platform for university server user and group man
 
 ## Implementation Decisions
 
-**Language/Version**: Node.js 18+ (backend), TypeScript 5.0+ (backend), JavaScript ES2020+ (frontend)  
-**Primary Dependencies**: Express.js, React 18+, Vite, PostgreSQL, JWT, bcrypt, Prisma ORM  
+**Language/Version**: Node.js 18+ (backend), TypeScript 5.0+ (backend & frontend), JavaScript ES2020+ (frontend)  
+**Frontend Stack**: React 18+, Vite, Redux Toolkit, Axios, React Router, Tailwind CSS, React Hook Form  
+**Backend Stack**: Express.js, PostgreSQL, Prisma ORM, JWT, bcrypt  
+**Testing**: Jest for backend, Vitest for frontend unit tests, Playwright for E2E  
 **Storage**: PostgreSQL database  
-**Testing**: Jest for backend, Vitest for frontend, Playwright for E2E  
+**State Management**: Redux Toolkit with Redux DevTools  
+**HTTP Client**: Axios with centralized API service layer and interceptors  
+**Routing**: React Router v6 with protected route guards  
+**Styling**: Tailwind CSS for utility-first responsive design  
+**Forms**: React Hook Form for optimized form handling and validation  
 **Target Platform**: Modern web browsers (Chrome, Firefox, Safari, Edge)  
 **Project Type**: Web application (frontend + backend)  
 **Performance Goals**: <2s page load, <500ms API response for CRUD operations  
@@ -79,23 +85,28 @@ backend/
 
 frontend/
 ├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── hooks/
-│   ├── services/
-│   ├── utils/
-│   ├── types/
-│   ├── constants/
-│   ├── contexts/
-│   └── i18n/
+│   ├── components/       (Reusable UI components: Button, Input, Table, Modal, Card, etc.)
+│   ├── pages/            (Page components: LoginPage, DashboardPage, UserListPage, UserFormPage, etc.)
+│   ├── store/            (Redux Toolkit: slices for auth, users, ui, roles; store configuration)
+│   ├── services/         (API service layer: authService.ts, userService.ts, auditService.ts, etc. using Axios)
+│   ├── hooks/            (Custom React hooks: useAuth, useUsers, useForm, useRole, etc.)
+│   ├── routes/           (React Router configuration: appRoutes.tsx, ProtectedRoute component)
+│   ├── i18n/             (Spanish localization: es.ts with all translations)
+│   ├── types/            (TypeScript entity types: User, Group, AuditLog, etc.)
+│   ├── constants/        (Constants: ROLE_VALUES, STATUS_VALUES, API_ENDPOINTS, etc.)
+│   ├── utils/            (Utility functions: formatDate, validators, helpers, etc.)
+│   ├── styles/           (Global styles, Tailwind configuration overrides if needed)
+│   ├── main.tsx          (React entry point)
+│   └── App.tsx           (Root component with Router provider, Redux provider, i18n setup)
 ├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── e2e/
-├── public/
-├── package.json
-├── vite.config.ts
-└── tsconfig.json
+│   ├── unit/             (Vitest: component tests, utility tests, Redux slice tests)
+│   └── e2e/              (Playwright: login flow, user CRUD, protected routes, audit logs)
+├── public/               (Static assets: favicon, icons, etc.)
+├── package.json          (npm dependencies: React, Redux Toolkit, Axios, React Router, Tailwind, React Hook Form, etc.)
+├── tsconfig.json         (TypeScript configuration)
+├── vite.config.ts        (Vite build configuration)
+├── tailwind.config.js    (Tailwind CSS configuration)
+└── .env.example          (Environment variables template: VITE_API_URL, etc.)
 ```
 
 **Structure Decision**: Separate frontend and backend directories with local type definitions. Backend owns entity types in `backend/src/types/` (derived from Prisma models and used in API responses); frontend mirrors these in `frontend/src/types/entities.ts` for type safety on API responses. No monorepo/npm workspaces complexity—simpler build process and easier local development.

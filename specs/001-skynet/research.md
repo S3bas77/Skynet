@@ -6,19 +6,23 @@
 
 ## Technology Stack Decisions
 
-### Frontend: React + Vite
+### Frontend: React 18+ + TypeScript + Vite + Redux + Axios + React Router + Tailwind + React Hook Form
 
-**Decision**: React 18+ with Vite as build tool
+**Decision**: React 18+ with TypeScript 5.0+, Vite, Redux Toolkit, Axios, React Router, Tailwind CSS, and React Hook Form
 **Rationale**: 
-- Modern, component-based architecture suitable for admin interfaces
-- Vite provides fast development experience and optimized production builds
-- Strong ecosystem for forms, routing, and state management
-- Good TypeScript support for type safety
+- React 18+ with TypeScript: Modern, component-based architecture with compile-time type safety
+- Vite: Fast development experience and optimized production builds
+- Redux Toolkit: Simplified global state management for authentication, user data, roles, and UI state
+- Axios: Centralized HTTP client with interceptors for JWT token injection and error handling
+- React Router: Protected routing with role-based access control (admin > teacher > student)
+- Tailwind CSS: Utility-first styling with responsive design and consistency
+- React Hook Form: Optimized form handling with minimal re-renders for login, user CRUD, groups
 
 **Alternatives Considered**:
-- Vue.js: Considered for simpler learning curve, but React has larger ecosystem and better admin UI libraries
-- Angular: Too heavy for this scope, overkill for admin interface
-- Vanilla JS: Would require too much custom work for complex state management
+- Context API vs Redux: Redux Toolkit chosen for complex state (auth, user list, filters)
+- Fetch API vs Axios: Axios chosen for interceptors, error handling, and centralized configuration
+- CSS-in-JS vs Tailwind: Tailwind chosen for utility-first, consistency, and rapid development
+- React Final Form vs React Hook Form: React Hook Form chosen for performance and lighter bundle
 
 ### Backend: Node.js + Express + TypeScript
 
@@ -92,6 +96,37 @@
 - SPA + API: Current approach is essentially this
 
 ## Implementation Patterns
+
+### Frontend Architecture & Layers
+**State Management (Redux Toolkit)**:
+- AuthSlice: JWT token, user info (id, username, email, role), auth status, login/logout/signup
+- UserSlice: User list, selected user, filters (role, status), pagination, CRUD operations
+- UISlice: Loading states, error messages, modals visibility, UI notifications
+- RoleSlice: Current user role, permissions matrix for RBAC (admin > teacher > student)
+- Async thunks for all API calls (login, fetch users, create user, block user, etc.)
+
+**API Communication Layer (Axios)**:
+- Centralized Axios instance with `baseURL` configuration
+- Request interceptor: Inject JWT token from Redux store into Authorization header
+- Response interceptor: Handle 401 (unauthorized/token expired) → logout & redirect to login; handle 403 (forbidden)
+- Separate service files: `authService.ts`, `userService.ts`, `auditService.ts`, `groupService.ts`, `dashboardService.ts`
+- Error handling: Structured error responses with Spanish user messages
+- Request timeout: 30 seconds
+
+**Routing (React Router v6)**:
+- Public routes: `/login` (block if authenticated)
+- Protected routes: All app routes require valid JWT token
+- Role-based routes: Dashboard and management pages require admin/teacher roles
+- Layout: `/` (dashboard), `/users`, `/users/new`, `/users/:id`, `/groups`, `/audit-logs`, `/password-change`
+- Route guards: Check authentication, check role permissions, redirect unauthorized users to login or dashboard
+- Nested routing for role-based menu items
+
+**UI Layer (Tailwind CSS + React Hook Form)**:
+- Tailwind CSS: Utility classes for buttons, forms, tables, cards, modals, responsive grid
+- Reusable components: Button, Input, Select, Table, Modal, Card, FormGroup with error display
+- Responsive breakpoints: Mobile-first (sm, md, lg, xl breakpoints)
+- React Hook Form: Minimal re-renders, built-in validation, Spanish error messages
+- Form integration: Login, user create/edit, group create/edit, password change
 
 ### API Design
 - RESTful endpoints with consistent naming

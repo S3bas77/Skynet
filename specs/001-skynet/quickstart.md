@@ -35,7 +35,35 @@ npx prisma generate
 npx prisma db push
 ```
 
-### 3. Environment Configuration
+### 3. Frontend Dependencies Setup
+
+Install frontend dependencies:
+
+```bash
+cd frontend
+npm install
+```
+
+**Key Frontend Dependencies** (configured in package.json):
+- `react` 18+: UI library
+- `react-redux` & `@reduxjs/toolkit`: State management
+- `axios`: HTTP client
+- `react-router-dom`: Navigation and routing
+- `tailwindcss`: Styling framework
+- `react-hook-form`: Form handling and validation
+- `vitest`: Unit testing
+- `@playwright/test`: End-to-end testing
+
+**Frontend Development Setup**:
+```bash
+# Install dependencies
+npm install
+
+# Verify Vite server runs
+npm run dev
+```
+
+### 4. Environment Configuration
 
 Create `.env` files in both `backend/` and `frontend/` directories:
 
@@ -52,9 +80,10 @@ TZ=America/La_Paz
 ```env
 VITE_API_URL=http://localhost:3001/api
 VITE_APP_NAME=SkyNet
+VITE_JWT_EXPIRATION_HOURS=8
 ```
 
-### 4. Seed Initial Data
+### 5. Seed Initial Data
 
 ```bash
 cd backend
@@ -65,7 +94,7 @@ This creates an initial admin user:
 - Username: `admin`
 - Password: `admin123` (change in production!)
 
-### 5. Start Development Servers
+### 6. Start Development Servers
 
 **Terminal 1 - Backend:**
 ```bash
@@ -81,11 +110,38 @@ npm run dev
 ```
 App starts on http://localhost:5173
 
-### 6. Access the Application
+### 7. Access the Application
 
 1. Open http://localhost:5173 in your browser
 2. Login with admin/admin123
 3. Explore the dashboard and user management features
+
+## Frontend Stack Overview
+
+### Redux Toolkit Setup
+- Store configuration at `frontend/src/store/store.ts`
+- Auth slice: Manages JWT token, user info, login/logout actions
+- User slice: Manages user list, filters, CRUD operations
+- UI slice: Manages modals, loading states, notifications
+- Async thunks: Handle API calls with Redux dispatch
+
+### Axios Configuration
+- Centralized client at `frontend/src/services/apiClient.ts`
+- Request interceptor: Injects JWT from Redux store into Authorization header
+- Response interceptor: Handles 401 (token expired) and 403 (unauthorized) errors
+- Service files: `authService.ts`, `userService.ts`, `auditService.ts`, `groupService.ts`
+
+### React Router Setup
+- Routes configured at `frontend/src/routes/appRoutes.tsx`
+- ProtectedRoute component: Checks authentication and role permissions
+- Layout routes: Dashboard, user management, audit logs, groups
+- Redirects: Unauthenticated users → login; role mismatches → dashboard
+
+### Tailwind CSS & React Hook Form
+- Tailwind configuration at `frontend/tailwind.config.js`
+- Reusable UI components in `frontend/src/components/`
+- React Hook Form: Login, user create/edit, group management forms
+- Spanish validation messages and error handling
 
 ## Development Workflow
 
