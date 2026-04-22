@@ -1,0 +1,1 @@
+import { es } from '@/i18n/es';
