@@ -1,10 +1,14 @@
+import { AppRoutes } from './routes/AppRoutes';
 import { t } from './i18n';
 
 export default function App() {
   return (
-    <div>
+    <div className="app-container">
+      {/* Ejemplo de uso de i18n */}
       <h1>{t('auth.login')}</h1>
-      <input placeholder={t('auth.username')} />
+
+      {/* Rutas de la app */}
+      <AppRoutes />
     </div>
   );
 }
