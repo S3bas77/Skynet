@@ -1,15 +1,10 @@
-import { Provider } from 'react-redux';
-import { store } from './store/store';
+import { t } from './i18n';
 
-function App() {
+export default function App() {
   return (
-    <Provider store={store}>
-      <div>
-        <h1>SkyNet</h1>
-        <p>Frontend funcionando </p>
-      </div>
-    </Provider>
+    <div>
+      <h1>{t('auth.login')}</h1>
+      <input placeholder={t('auth.username')} />
+    </div>
   );
 }
-
-export default App;
