@@ -187,6 +187,10 @@ npm run format
 # Type check
 npm run type-check
 ```
+### Fix lint issues automatically
+
+```bash
+npm run lint:fix
 
 ## Project Structure
 
