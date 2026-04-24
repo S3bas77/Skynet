@@ -1,10 +1,10 @@
-function App() {
+import { t } from './i18n';
+
+export default function App() {
   return (
     <div>
-      <h1>SkyNet</h1>
-      <p>Frontend funcionando </p>
+      <h1>{t('auth.login')}</h1>
+      <input placeholder={t('auth.username')} />
     </div>
   );
 }
-
-export default App;
