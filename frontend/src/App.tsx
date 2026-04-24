@@ -1,10 +1,14 @@
-function App() {
+import { AppRoutes } from './routes/AppRoutes';
+import { t } from './i18n';
+
+export default function App() {
   return (
-    <div>
-      <h1>SkyNet</h1>
-      <p>Frontend funcionando </p>
+    <div className="app-container">
+      {/* Ejemplo de uso de i18n */}
+      <h1>{t('auth.login')}</h1>
+
+      {/* Rutas de la app */}
+      <AppRoutes />
     </div>
   );
 }
-
-export default App;
