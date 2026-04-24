@@ -48,9 +48,6 @@ export const setupRequestMiddleware = (app: Express): void => {
 
   // Middleware personalizado para manejo de idiomas
   app.use(languageMiddleware);
-
-  // Middleware para permitir OPTIONS requests (usado por CORS)
-  app.options('*', cors(corsOptions));
 };
 
 /**
