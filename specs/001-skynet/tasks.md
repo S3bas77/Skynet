@@ -13,7 +13,7 @@ description: "Generated task list for SkyNet feature implementation"
 - [ ] T003 Create backend scaffold directories `backend/src/`, `backend/src/controllers/`, `backend/src/routes/`, `backend/src/services/`, `backend/src/middleware/`, `backend/src/utils/`, `backend/prisma/`, `backend/tests/`
 - [ ] T004 Create frontend scaffold directories `frontend/src/`, `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/services/`, `frontend/src/contexts/`, `frontend/src/types/`, `frontend/src/constants/`, `frontend/src/i18n/`, `frontend/tests/`
 - [ ] T005 Create backend types directory `backend/src/types/` and frontend types and constants directories `frontend/src/types/` and `frontend/src/constants/` for local definitions
-- [ ] T006 Add environment examples in `.env.example`, `backend/.env.example`, and `frontend/.env.example`
+- [x] T006 Add environment examples in `.env.example`, `backend/.env.example`, and `frontend/.env.example`
 - [ ] T007 Configure ESLint and Prettier for backend and frontend in `backend/.eslintrc.js`, `frontend/.eslintrc.js`, `backend/.prettierrc`, and `frontend/.prettierrc`
 - [ ] T008 Add repository setup notes in `specs/001-skynet/quickstart.md`
 - [ ] T009 Create backend app entrypoint in `backend/src/app.ts` with middleware registration order: request (JSON/CORS), error handling, then auth, then activity tracking, then routes (enforces activity.middleware.ts runs after auth); create server start logic in `backend/src/server.ts`
