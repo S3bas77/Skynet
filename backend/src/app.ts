@@ -1,12 +1,9 @@
 import express, { Express } from 'express';
-import cors from 'cors';
+import { setupRequestMiddleware } from './middleware/request.middleware';
 
 const app: Express = express();
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+setupRequestMiddleware(app);
 
 // Routes will be registered here
 // Example placeholder: app.use('/api', routes);
