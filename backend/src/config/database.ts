@@ -1,11 +1,13 @@
+import type { PrismaClient as PrismaClientType } from '@prisma/client';
 import { PrismaClient } from '@prisma/client';
 
 declare global {
-	var __prismaClient: PrismaClient | undefined;
+	// eslint-disable-next-line no-var
+	var __prismaClient: PrismaClientType | undefined;
 }
 
 const globalForPrisma = globalThis as typeof globalThis & {
-	__prismaClient?: PrismaClient;
+	__prismaClient?: PrismaClientType;
 	process?: {
 		env?: {
 			NODE_ENV?: string;
@@ -13,9 +15,9 @@ const globalForPrisma = globalThis as typeof globalThis & {
 	};
 };
 
-const isDevelopment = globalForPrisma.process?.env?.NODE_ENV === 'development';
+const isDevelopment = process.env.NODE_ENV === 'development';
 
-const prisma =
+const prisma: PrismaClientType =
 	globalForPrisma.__prismaClient ??
 	new PrismaClient({
 		log: isDevelopment ? ['query', 'info', 'warn', 'error'] : ['error'],
