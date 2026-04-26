@@ -1,20 +1,16 @@
-import express from 'express';
+import express, { Express } from 'express';
 import { setupRequestMiddleware } from './middleware/request.middleware';
-import authRouter from './routes/auth';
 
-const app = express();
+const app: Express = express();
 
 setupRequestMiddleware(app);
 
-app.use('/api/auth', authRouter);
+// Routes will be registered here
+// Example placeholder: app.use('/api', routes);
 
-app.use((_req, res) => {
-  res.status(404).json({
-    success: false,
-    error: {
-      message: 'Ruta no encontrada',
-    },
-  });
+// Basic health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
 
 export default app;
