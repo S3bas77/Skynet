@@ -13,7 +13,7 @@ export const loginThunk = createAsyncThunk(
     const response = await authService.login(data);
     return response;
     } catch (error: any) {
-      return rejectWithValue(error);
+      return rejectWithValue(error.message);
     }
   }
 );
