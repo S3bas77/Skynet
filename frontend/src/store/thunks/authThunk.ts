@@ -11,7 +11,9 @@ export const loginThunk = createAsyncThunk(
   async (data: LoginData, { rejectWithValue }) => {
     try {
     const response = await authService.login(data);
-    return response;
+    const token = response.token;
+    localStorage.setItem('token', token);
+    return token;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }

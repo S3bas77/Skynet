@@ -7,9 +7,13 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ children }: Props) => {
-  const isAuthenticated = useAppSelector(
-    (state) => state.auth.isAuthenticated
+  const { isAuthenticated, loading } = useAppSelector(
+    (state) => state.auth
   );
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
