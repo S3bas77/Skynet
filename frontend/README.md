@@ -4,15 +4,16 @@ Aplicación frontend del sistema Skynet, desarrollada con React + Vite + TypeScr
 
 Este proyecto corresponde al panel administrativo donde se gestionan usuarios, grupos, logs y funcionalidades del sistema.
 
-## Tecnologías utilizadas
+---
 
-- React
-- Vite
-- TypeScript
-- React Router
-- Axios
-- Tailwind CSS
-- Vitest
+## Prerrequisitos
+
+Antes de iniciar, asegúrate de tener instalado:
+
+- Node.js
+- npm
+
+---
 
 ## Instalación
 
