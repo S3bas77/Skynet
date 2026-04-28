@@ -1,13 +1,13 @@
 import express, { Express } from 'express';
 import { setupRequestMiddleware } from './middleware/request.middleware';
-import apiRoutes from './routes/example.routes';
+import routes from './routes';
 
 const app: Express = express();
 
 setupRequestMiddleware(app);
 
 // Register example API routes
-app.use('/api', apiRoutes);
+app.use('/api', routes);
 
 // Basic health check endpoint
 app.get('/health', (req, res) => {

@@ -1,46 +1,53 @@
+import { Request, Response, NextFunction } from 'express';
+import { error } from '../utils/response';
+
 /**
- * Authorization middleware
+ * Middleware de autorización por roles.
  *
- * Usage:
+ * Uso:
  * ```ts
  * import { authorize } from './middleware/authorization.middleware';
  *
- * // Protect route for admins only
+ * // Ruta sólo para admin
  * router.post('/users', authMiddleware, authorize('admin'), createUserHandler);
  *
- * // Allow admin and teacher
- * router.get('/dashboard', authMiddleware, authorize('admin','teacher'), dashboardHandler);
+ * // Ruta para admin o teacher
+ * router.get('/dashboard', authMiddleware, authorize('admin', 'teacher'), dashboardHandler);
  * ```
  *
- * Combine with `auth.middleware` that injects `req.user`.
+ * Este middleware asume que `request.user` fue inyectado previamente por
+ * un middleware de autenticación (por ejemplo `auth.middleware`).
+ * - Si `request.user` no existe devuelve `401 Unauthorized` (delegar a auth middleware cuando proceda).
+ * - Si el rol del usuario no está entre los permitidos devuelve `403 Forbidden` y registra
+ *   el intento de acceso denegado en el `AuditLog` (si está disponible).
  */
-import { Request, Response, NextFunction } from 'express';
-import { error } from '../utils/response';
-import type { UserRole } from '../types/entities';
 
-interface AuthRequest extends Request {
-  user?: { id?: string; role?: UserRole | string };
+interface UserRequest extends Request {
+  user?: {
+    id?: string;
+    role?: string;
+    [key: string]: any;
+  } | null;
 }
 
-/**
- * Returns an Express middleware that allows access only to the given roles.
- * Example: `authorize('admin')` or `authorize('admin', 'teacher')`.
- */
-export const authorize = (...allowedRoles: UserRole[]) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+// actionType could be determined by route/method in a real app. Placeholder values below.
+export const authorize = (...allowedRoles: string[]) => {
+  return (req: UserRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
       return error(res, 'UNAUTHORIZED', 401);
     }
 
     const role = req.user.role;
-    if (allowedRoles.includes(role as UserRole)) {
-      return next();
+
+    if (!role || !allowedRoles.includes(role)) {
+      // TODO: audit - aquí se registraría el intento en AuditLog.
+      // Ejemplo:
+      // AuditLog.create({ userId: req.user?.id, action: 'ACCESS_DENIED', resource: req.originalUrl, details: { allowedRoles } })
+
+      return error(res, 'FORBIDDEN', 403);
     }
 
-    // TODO: audit - aquí se registraría en AuditLog los accesos denegados,
-    // por ejemplo con prisma: await prisma.auditLog.create({ data: { action: 'FORBIDDEN_ACCESS', actorId: req.user.id, payload: { role, path: req.path } } })
-
-    return error(res, 'FORBIDDEN', 403);
+    return next();
   };
 };
 

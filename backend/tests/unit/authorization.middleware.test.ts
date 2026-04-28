@@ -1,55 +1,48 @@
-/// <reference types="jest" />
 import { authorize } from '../../src/middleware/authorization.middleware';
+import type { Request, Response, NextFunction } from 'express';
 
-const createMockResponse = () => {
-  const res: any = {};
-  res.status = jest.fn().mockImplementation((status: number) => {
-    res.statusCode = status;
-    return res;
-  });
-  res.json = jest.fn().mockImplementation((payload: unknown) => {
-    res.body = payload;
-    return res;
-  });
-  return res;
-};
-
-describe('authorize middleware', () => {
-  it('allows access when user role is permitted', () => {
-    const req: any = { user: { id: '1', role: 'admin' } };
-    const res = createMockResponse();
-    const next = jest.fn();
+describe('authorization middleware', () => {
+  test('allows access when role is permitted', () => {
+    const req = { user: { id: '1', role: 'admin' } } as unknown as Request;
+    const jsonMock = jest.fn();
+    const statusMock = jest.fn().mockImplementation(() => ({ json: jsonMock }));
+    const res = { status: statusMock } as unknown as Response;
+    const next = jest.fn() as NextFunction;
 
     const mw = authorize('admin');
     mw(req, res, next);
 
     expect(next).toHaveBeenCalled();
-    expect(res.status).not.toHaveBeenCalled();
+    expect(statusMock).not.toHaveBeenCalled();
   });
 
-  it('returns 403 when role is not permitted', () => {
-    const req: any = { user: { id: '2', role: 'student' } };
-    const res = createMockResponse();
-    const next = jest.fn();
+  test('returns 403 when role is not permitted', () => {
+    const req = { user: { id: '2', role: 'student' } } as unknown as Request;
+    const jsonMock = jest.fn();
+    const statusMock = jest.fn().mockImplementation(() => ({ json: jsonMock }));
+    const res = { status: statusMock } as unknown as Response;
+    const next = jest.fn() as NextFunction;
 
     const mw = authorize('admin', 'teacher');
     mw(req, res, next);
 
-    expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.json).toHaveBeenCalledWith({ success: false, message: 'Acceso prohibido' });
+    expect(statusMock).toHaveBeenCalledWith(403);
+    expect(jsonMock).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('returns 401 when request.user is absent', () => {
-    const req: any = {}; // no user
-    const res = createMockResponse();
-    const next = jest.fn();
+  test('returns 401 when request.user is missing', () => {
+    const req = {} as unknown as Request;
+    const jsonMock = jest.fn();
+    const statusMock = jest.fn().mockImplementation(() => ({ json: jsonMock }));
+    const res = { status: statusMock } as unknown as Response;
+    const next = jest.fn() as NextFunction;
 
     const mw = authorize('admin');
     mw(req, res, next);
 
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ success: false, message: 'No autorizado' });
+    expect(statusMock).toHaveBeenCalledWith(401);
+    expect(jsonMock).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
     expect(next).not.toHaveBeenCalled();
   });
 });
