@@ -1,17 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import { loginThunk } from '../thunks/authThunk';
-import type { PayloadAction } from '@reduxjs/toolkit';interface AuthState {
-  user: any;
-  token: string | null;
-  isAuthenticated: boolean;
-  loading: boolean;
-  error: string | null;
-}
+import type { AuthState, User, LoginResponse } from '../../types/auth';
 
 const initialState: AuthState = {
   user: null,
   token: null,
-  isAuthenticated: false,
+  status: 'idle',
   loading: false,
   error: null,
 };
@@ -22,16 +17,15 @@ const authSlice = createSlice({
   reducers: {
     setCredentials: (
       state,
-      action: PayloadAction<{ user: any; token: string }>
+      action: PayloadAction<LoginResponse>
     ) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
-      state.isAuthenticated = true;
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
-      state.isAuthenticated = false;
+      state.status = 'idle';
     },
   },
 
@@ -41,11 +35,10 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(loginThunk.fulfilled, (state, action) => {
+      .addCase(loginThunk.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
         state.loading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
-        state.isAuthenticated = true;
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.loading = false;

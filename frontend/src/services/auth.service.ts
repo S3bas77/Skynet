@@ -1,17 +1,5 @@
 import apiClient from './apiClient';
-
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
-
-export interface LoginResponse {
-  token: string;
-  user: {
-    id: string;
-    email: string;
-  };
-}
+import type { LoginCredentials, LoginResponse } from '../types/auth'; 
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
