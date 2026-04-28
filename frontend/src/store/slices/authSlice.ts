@@ -8,10 +8,12 @@ import type { PayloadAction } from '@reduxjs/toolkit';interface AuthState {
   error: string | null;
 }
 
+const token = localStorage.getItem('token');
+
 const initialState: AuthState = {
   user: null,
-  token: null,
-  isAuthenticated: false,
+  token: token,
+  isAuthenticated: !!token,
   loading: false,
   error: null,
 };
@@ -43,8 +45,7 @@ const authSlice = createSlice({
       })
       .addCase(loginThunk.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.token = action.payload;
         state.isAuthenticated = true;
       })
       .addCase(loginThunk.rejected, (state, action) => {
