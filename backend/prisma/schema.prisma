@@ -119,8 +119,3 @@ model ServerSnapshot {
   @@index([capturedAt], map: "idx_server_snapshots_captured_at")
   @@map("server_snapshots")
 }
-ptured_at")
-
-  @@index([capturedAt], map: "idx_server_snapshots_captured_at")
-  @@map("server_snapshots")
-}
