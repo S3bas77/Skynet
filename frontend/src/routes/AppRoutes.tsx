@@ -1,5 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
+import { Navigate } from 'react-router-dom';
+import { useAppSelector } from '../store/hooks';
 
 const Home = () => (
   <div>
@@ -8,12 +10,20 @@ const Home = () => (
   </div>
 );
 
-const Login = () => (
-  <div>
-    <h2>SkyNet - Login</h2>
-    <p>Inicia sesión aquí.</p>
-  </div>
-);
+const Login = () => {
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return (  
+    <div>
+      <h2>SkyNet - Login</h2>
+      <p>Inicia sesión aquí.</p>
+    </div>
+  )
+};
 
 export const AppRoutes = () => {
   return (

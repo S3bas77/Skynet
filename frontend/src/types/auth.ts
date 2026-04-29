@@ -1,7 +1,7 @@
 export interface User {
   id: string;
   email: string;
-  name?: string; 
+  name?: string;
 }
 
 export interface LoginCredentials {
@@ -14,11 +14,10 @@ export interface LoginResponse {
   user: User;
 }
 
-//Estado inicial para el Slice de Redux
 export interface AuthState {
   user: User | null;
   token: string | null;
-  loading: boolean;        // <--- Agrega esta línea
+  status: 'idle' | 'loading' | 'succeeded' | 'failed';
+  loading: boolean;
   error: string | null;
-  status: 'idle' | 'loading' | 'succeeded' | 'failed'; // Esto es útil para los thunks
 }
