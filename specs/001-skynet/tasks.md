@@ -22,6 +22,7 @@ description: "Generated task list for SkyNet feature implementation"
 ## Phase 2: Foundational
 
 - [ ] T011 Create PostgreSQL connection and Prisma client configuration in `backend/prisma/schema.prisma` and `backend/src/config/database.ts`
+- [x] T011a Provision local PostgreSQL with root `docker-compose.yml` (`db` service, `skynet-postgres` container, `db_data` persistent volume, exposed `5432` port) and set `DATABASE_URL=postgresql://skynet_user:skynet_pass@localhost:5432/skynet?schema=public` in `backend/.env.example` and the task documentation; run `docker compose up -d`, `cd backend && npx prisma generate`, `cd backend && npx prisma migrate dev --name init` (dev) or `cd backend && npx prisma migrate deploy` (CI/production), then verify with `cd backend && npx prisma migrate status` or `cd backend && npx prisma db pull`
 - [ ] T012 Define `User`, `Group`, `GroupMembership`, `AuditLog`, and `ServerSnapshot` models in `backend/prisma/schema.prisma`
 - [ ] T013 Create backend entity type definitions for `User`, `Group`, `AuditLog`, and `ServerSnapshot` in `backend/src/types/entities.ts` (derived from Prisma models; used for API responses and service layer)
 - [ ] T013a Create frontend entity type definitions for `User`, `Group`, `AuditLog`, and `ServerSnapshot` in `frontend/src/types/entities.ts` (mirrors backend types for API response handling)
