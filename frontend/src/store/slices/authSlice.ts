@@ -1,14 +1,25 @@
 import { createSlice } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
 import { loginThunk } from '../thunks/authThunk';
-import type { AuthState, LoginResponse } from '../../types/auth';
+import type { PayloadAction } from '@reduxjs/toolkit';
 
-const token = localStorage.getItem('token');
+interface User {
+  id: string;
+  email: string;
+  name: string;
+}
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  loading: boolean;
+  error: string | null;
+}
 
 const initialState: AuthState = {
   user: null,
-  token: token,
-  status: token ? 'succeeded' : 'idle',
+  token: null,
+  isAuthenticated: true,
   loading: false,
   error: null,
 };
@@ -17,16 +28,18 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials: (state, action: PayloadAction<LoginResponse>) => {
+    setCredentials: (
+      state,
+      action: PayloadAction<{ user: User; token: string }>
+    ) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
-      state.status = 'succeeded';
+      state.isAuthenticated = true;
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
-      state.status = 'idle';
-      localStorage.removeItem('token');
+      state.isAuthenticated = false;
     },
   },
   extraReducers: (builder) => {
@@ -34,17 +47,15 @@ const authSlice = createSlice({
       .addCase(loginThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.status = 'loading';
       })
-      .addCase(loginThunk.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
+      .addCase(loginThunk.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
-        state.status = 'succeeded';
+        state.isAuthenticated = true;
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.loading = false;
-        state.status = 'failed';
         state.error = action.payload as string;
       });
   },

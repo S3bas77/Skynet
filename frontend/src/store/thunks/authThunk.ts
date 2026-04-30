@@ -1,19 +1,21 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { authService } from '../../services/auth.service';
-import type { LoginCredentials, LoginResponse } from '../../types/auth';
 
-export const loginThunk = createAsyncThunk<LoginResponse, LoginCredentials>(
+interface LoginData {
+  email: string;
+  password: string;
+}
+
+export const loginThunk = createAsyncThunk(
   'auth/login',
-  async (credentials, { rejectWithValue }) => {
+  async (data: LoginData, { rejectWithValue }) => {
     try {
-      const response = await authService.login(credentials);
-      // Guardamos el token en el storage para que persista al recargar (T038)
-      localStorage.setItem('token', response.token);
-      return response; 
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Error en las credenciales'
-      );
+      const response = await authService.login(data);
+      return response;
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Error inesperado';
+      return rejectWithValue(message);
     }
   }
 );
