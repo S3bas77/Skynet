@@ -1,10 +1,10 @@
-import { t } from './i18n';
+import { BrowserRouter } from 'react-router-dom';
+import { AppRoutes } from './routes/AppRoutes';
 
 export default function App() {
   return (
-    <div>
-      <h1>{t('auth.login')}</h1>
-      <input placeholder={t('auth.username')} />
-    </div>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
