@@ -1,14 +1,7 @@
 import prisma from '../config/database';
 import { verifyPassword } from '../utils/password';
 import { generateToken } from '../utils/jwt';
-import {
-  ensureEmail,
-  ensureLoginAllowed,
-  fail,
-  parseStatus,
-  StatusValue,
-} from './user.service.shared';
-import type { User } from '../types/entities';
+import { ensureLoginAllowed, fail, parseStatus, sanitizeEmail, sanitizeUsername } from './user.service.shared';
 
 export interface LoginInput {
   email: string;
@@ -16,40 +9,28 @@ export interface LoginInput {
 }
 
 export interface LoginResult {
-  user: Omit<User, 'passwordHash'>;
   token: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+    role: string;
+    must_change_password: boolean;
+  };
+  expiresIn: number;
 }
 
-const toUserResponse = (user: {
-  id: string;
-  username: string;
-  fullName: string;
-  email: string;
-  role: string;
-  status: string;
-  mustChangePassword: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}): Omit<User, 'passwordHash'> => ({
-  id: user.id,
-  username: user.username,
-  fullName: user.fullName,
-  email: user.email,
-  role: user.role as User['role'],
-  status: user.status as User['status'],
-  mustChangePassword: user.mustChangePassword,
-  createdAt: user.createdAt.toISOString(),
-  updatedAt: user.updatedAt.toISOString(),
-});
+const LOGIN_EXPIRES_IN_SECONDS = 28800;
 
-/**
- * Autentica un usuario con email y contraseña
- * @param input - Credenciales del usuario
- * @returns Usuario y token JWT
- * @throws ServiceError si las credenciales son inválidas o el estado no permite login
- */
 export async function login(input: LoginInput): Promise<LoginResult> {
-  const email = ensureEmail(input.email);
+  const identifier = input.email.trim();
+
+  if (!identifier) {
+    fail(400, 'VALIDATION_ERROR', {
+      key: 'errors.auth.emailRequired',
+      defaultMessage: 'El correo electrónico o nombre de usuario es obligatorio.',
+    });
+  }
 
   if (!input.password) {
     fail(400, 'VALIDATION_ERROR', {
@@ -58,20 +39,21 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  // Buscar usuario por email
-  const user = await prisma.user.findUnique({
-    where: { email },
+  const emailCandidate = sanitizeEmail(identifier);
+  const usernameCandidate = sanitizeUsername(identifier);
+
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [{ email: emailCandidate }, { username: usernameCandidate }],
+    },
     select: {
       id: true,
       username: true,
-      fullName: true,
       email: true,
       role: true,
       status: true,
       passwordHash: true,
       mustChangePassword: true,
-      createdAt: true,
-      updatedAt: true,
     },
   });
 
@@ -82,9 +64,8 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  const authenticatedUser = user!;
+  const authenticatedUser = user as NonNullable<typeof user>;
 
-  // Verificar contraseña
   const isPasswordValid = await verifyPassword(input.password, authenticatedUser.passwordHash);
 
   if (!isPasswordValid) {
@@ -94,11 +75,8 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  // Validar estado del usuario
-  const status = parseStatus(authenticatedUser.status);
-  ensureLoginAllowed(status);
+  ensureLoginAllowed(parseStatus(authenticatedUser.status));
 
-  // Generar token JWT
   const token = generateToken({
     userId: authenticatedUser.id,
     username: authenticatedUser.username,
@@ -108,7 +86,14 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   });
 
   return {
-    user: toUserResponse(authenticatedUser),
     token,
+    user: {
+      id: authenticatedUser.id,
+      username: authenticatedUser.username,
+      email: authenticatedUser.email,
+      role: authenticatedUser.role,
+      must_change_password: authenticatedUser.mustChangePassword,
+    },
+    expiresIn: LOGIN_EXPIRES_IN_SECONDS,
   };
 }
