@@ -51,8 +51,8 @@ model User {
   deactivatedAt      DateTime?         @map("deactivated_at")
   deletedAt          DateTime?         @map("deleted_at")
 
-  memberships        GroupMembership[]
-  auditLogs          AuditLog[]        @relation("AuditActor")
+  memberships GroupMembership[]
+  auditLogs   AuditLog[]        @relation("AuditActor")
 
   @@index([status], map: "idx_users_status")
   @@index([role], map: "idx_users_role")
@@ -79,8 +79,8 @@ model GroupMembership {
   role      String?  @db.VarChar(50)
   createdAt DateTime @default(now()) @map("created_at")
 
-  group     Group    @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group Group @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([groupId, userId])
   @@map("group_memberships")
@@ -90,7 +90,7 @@ model AuditLog {
   id          String     @id @default(uuid())
   actorUserId String?    @map("actor_user_id")
   targetType  String     @map("target_type") @db.VarChar(50)
-  targetId    String?    @map("target_id") // ✅ ahora opcional
+  targetId    String?    @map("target_id")
   actionType  ActionType @map("action_type")
   detailsJson Json?      @map("details_json")
   createdAt   DateTime   @default(now()) @map("created_at")
@@ -104,22 +104,17 @@ model AuditLog {
 }
 
 model ServerSnapshot {
-  id                        String       @id @default(uuid())
-  serverStatus              ServerStatus @map("server_status")
-
-  ramUsedPercent            Decimal?     @map("ram_used_percent") @db.Decimal(5, 2)
-  diskUsedPercent           Decimal?     @map("disk_used_percent") @db.Decimal(5, 2)
-
-  processCount              Int?         @map("process_count")
-  mountedFilesystemsCount   Int?         @map("mounted_filesystems_count")
-  serverTime                DateTime?    @map("server_time")
-
-  activeUsers               Int?         @map("active_users")
-  groupCount                Int?         @map("group_count")
-
-  metrics                   Json?        @map("metrics") // ✅ clave para flexibilidad
-
-  capturedAt                DateTime     @default(now()) @map("captured_at")
+  id                      String       @id @default(uuid())
+  serverStatus            ServerStatus @map("server_status")
+  ramUsedPercent          Decimal?     @map("ram_used_percent") @db.Decimal(5, 2)
+  diskUsedPercent         Decimal?     @map("disk_used_percent") @db.Decimal(5, 2)
+  processCount            Int?         @map("process_count")
+  mountedFilesystemsCount Int?         @map("mounted_filesystems_count")
+  serverTime              DateTime?    @map("server_time")
+  activeUsers             Int?         @map("active_users")
+  groupCount              Int?         @map("group_count")
+  metrics                 Json?        @map("metrics")
+  capturedAt              DateTime     @default(now()) @map("captured_at")
 
   @@index([capturedAt], map: "idx_server_snapshots_captured_at")
   @@map("server_snapshots")
