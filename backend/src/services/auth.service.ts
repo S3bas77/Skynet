@@ -10,7 +10,7 @@ export interface LoginInput {
 }
 
 export interface LoginResult {
-  user: Omit<User, 'password'>;
+  user: Omit<User, 'passwordHash'>;
   token: string;
 }
 
@@ -26,7 +26,7 @@ const toUserResponse = (user: {
   mustChangePassword: boolean;
   createdAt: Date;
   updatedAt: Date;
-}): Omit<User, 'password'> => ({
+}): Omit<User, 'passwordHash'> => ({
   id: user.id,
   username: user.username,
   fullName: user.fullName,
@@ -65,7 +65,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
       email: true,
       role: true,
       status: true,
-      password: true,
+      passwordHash: true,
       mustChangePassword: true,
       createdAt: true,
       updatedAt: true,
@@ -77,7 +77,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   }
 
   // Verificar contraseña
-  const isPasswordValid = await verifyPassword(input.password, user.password);
+  const isPasswordValid = await verifyPassword(input.password, user.passwordHash);
 
   if (!isPasswordValid) {
     throw new Error('Credenciales inválidas.');
