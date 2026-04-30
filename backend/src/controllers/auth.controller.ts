@@ -13,7 +13,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return respondError(res, new Error('El correo electrónico y la contraseña son obligatorios.'));
+      return respondError(res, 'El correo electrónico y la contraseña son obligatorios.', 400);
     }
 
     const result = await authService.login({ email, password });

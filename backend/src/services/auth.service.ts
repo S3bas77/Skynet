@@ -1,7 +1,13 @@
 import prisma from '../config/database';
 import { verifyPassword } from '../utils/password';
 import { generateToken } from '../utils/jwt';
-import { ensureLoginAllowed, parseStatus, StatusValue } from './user.service.shared';
+import {
+  ensureEmail,
+  ensureLoginAllowed,
+  fail,
+  parseStatus,
+  StatusValue,
+} from './user.service.shared';
 import type { User } from '../types/entities';
 
 export interface LoginInput {
@@ -13,8 +19,6 @@ export interface LoginResult {
   user: Omit<User, 'passwordHash'>;
   token: string;
 }
-
-const sanitizeEmail = (email: string): string => email.trim().toLowerCase();
 
 const toUserResponse = (user: {
   id: string;
@@ -45,14 +49,13 @@ const toUserResponse = (user: {
  * @throws ServiceError si las credenciales son inválidas o el estado no permite login
  */
 export async function login(input: LoginInput): Promise<LoginResult> {
-  const email = sanitizeEmail(input.email);
-
-  if (!email) {
-    throw new Error('El correo electrónico es obligatorio.');
-  }
+  const email = ensureEmail(input.email);
 
   if (!input.password) {
-    throw new Error('La contraseña es obligatoria.');
+    fail(400, 'VALIDATION_ERROR', {
+      key: 'errors.auth.passwordRequired',
+      defaultMessage: 'La contraseña es obligatoria.',
+    });
   }
 
   // Buscar usuario por email
@@ -73,31 +76,39 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   });
 
   if (!user) {
-    throw new Error('Credenciales inválidas.');
+    fail(401, 'UNAUTHORIZED', {
+      key: 'errors.auth.invalidCredentials',
+      defaultMessage: 'Credenciales inválidas.',
+    });
   }
 
+  const authenticatedUser = user!;
+
   // Verificar contraseña
-  const isPasswordValid = await verifyPassword(input.password, user.passwordHash);
+  const isPasswordValid = await verifyPassword(input.password, authenticatedUser.passwordHash);
 
   if (!isPasswordValid) {
-    throw new Error('Credenciales inválidas.');
+    fail(401, 'UNAUTHORIZED', {
+      key: 'errors.auth.invalidCredentials',
+      defaultMessage: 'Credenciales inválidas.',
+    });
   }
 
   // Validar estado del usuario
-  const status = parseStatus(user.status);
+  const status = parseStatus(authenticatedUser.status);
   ensureLoginAllowed(status);
 
   // Generar token JWT
   const token = generateToken({
-    userId: user.id,
-    username: user.username,
-    email: user.email,
-    role: user.role,
-    must_change_password: user.mustChangePassword,
+    userId: authenticatedUser.id,
+    username: authenticatedUser.username,
+    email: authenticatedUser.email,
+    role: authenticatedUser.role,
+    must_change_password: authenticatedUser.mustChangePassword,
   });
 
   return {
-    user: toUserResponse(user),
+    user: toUserResponse(authenticatedUser),
     token,
   };
 }
