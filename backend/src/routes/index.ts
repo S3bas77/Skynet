@@ -5,7 +5,7 @@ import auth from './auth.route';
 
 const router = Router();
 
-router.use(auth);
+router.use('/auth', auth);
 router.use(users);
 router.use(dashboard);
 
