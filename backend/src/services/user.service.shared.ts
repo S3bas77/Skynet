@@ -3,6 +3,9 @@ import { ROLE_SET, RoleValue } from '../constants/roles';
 import { STATUS_SET, StatusValue } from '../constants/status';
 import type { User } from '../types/entities';
 
+// Re-export StatusValue for use in other modules
+export type { StatusValue } from '../constants/status';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
@@ -96,6 +99,10 @@ export const MESSAGES = {
   resetPasswordRequiresAdmin: {
     key: 'errors.user.resetPasswordRequiresAdmin',
     defaultMessage: 'Solo un administrador puede reiniciar contraseñas.',
+  },
+  loginNotAllowed: {
+    key: 'errors.auth.loginNotAllowed',
+    defaultMessage: 'No puedes iniciar sesión con tu cuenta actual. Contacta al administrador.',
   },
   invalidPagination: {
     key: 'errors.pagination.invalid',
@@ -205,6 +212,21 @@ export const parseStatus = (status: string, messageEntry = MESSAGES.invalidStatu
     fail(400, 'VALIDATION_ERROR', messageEntry, { status });
   }
   return status as StatusValue;
+};
+
+/**
+ * Estados que no permiten iniciar sesión
+ */
+export const BLOCKED_LOGIN_STATUSES: readonly StatusValue[] = ['blocked', 'deactivated', 'pending_deletion'] as const;
+
+export const isLoginAllowed = (status: StatusValue): boolean => {
+  return !BLOCKED_LOGIN_STATUSES.includes(status);
+};
+
+export const ensureLoginAllowed = (status: StatusValue): void => {
+  if (!isLoginAllowed(status)) {
+    fail(401, 'UNAUTHORIZED', MESSAGES.loginNotAllowed);
+  }
 };
 
 export const sanitizeUsername = (username: string): string => username.trim().toLowerCase();
