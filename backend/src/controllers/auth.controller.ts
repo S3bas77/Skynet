@@ -29,6 +29,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
 
     return res.status(200).json(response);
   } catch (err) {
+    console.error('LOGIN ERROR:', err);
     return respondError(res, err as Error);
   }
 };

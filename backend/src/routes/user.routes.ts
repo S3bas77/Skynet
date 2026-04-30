@@ -19,31 +19,31 @@ const router = Router();
 // import { validateCreateUser, validateUpdateUser } from '../validators/user.validator';
 
 // GET /users
-router.get('/users', listUsers);
+router.get('/', listUsers);
 
 // GET /users/:id
-router.get('/users/:id', getUser);
+router.get('/:id', getUser);
 
 // POST /users
-router.post('/users', createUser);
+router.post('/', createUser);
 
 // PUT /users/:id
-router.put('/users/:id', updateUser);
+router.put('/:id', updateUser);
 
 // DELETE /users/:id
-router.delete('/users/:id', deleteUser);
+router.delete('/:id', deleteUser);
 
 // POST /users/:id/block
-router.post('/users/:id/block', blockUser);
+router.post('/:id/block', blockUser);
 
 // POST /users/:id/unblock
-router.post('/users/:id/unblock', unblockUser);
+router.post('/:id/unblock', unblockUser);
 
 // POST /users/:id/reactivate
-router.post('/users/:id/reactivate', reactivateUser);
+router.post('/:id/reactivate', reactivateUser);
 
 // POST /users/:id/reset-password
-router.post('/users/:id/reset-password', resetPassword);
+router.post('/:id/reset-password', resetPassword);
 
 // Ejemplo de montaje: app.use('/api', userRoutes)
 
