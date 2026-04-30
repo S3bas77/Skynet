@@ -19,7 +19,7 @@ interface AuthState {
 const initialState: AuthState = {
   user: null,
   token: null,
-  isAuthenticated: false,
+  isAuthenticated: true,
   loading: false,
   error: null,
 };
