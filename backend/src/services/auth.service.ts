@@ -6,51 +6,28 @@ import {
   ensureLoginAllowed,
   fail,
   parseStatus,
-  StatusValue,
 } from './user.service.shared';
 import type { User } from '../types/entities';
 
+// 1. Ajustamos la interfaz para que acepte 'identifier' (email o username)
 export interface LoginInput {
-  email: string;
+  identifier: string; 
   password: string;
 }
 
 export interface LoginResult {
-  user: Omit<User, 'passwordHash'>;
   token: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+    role: string;
+    must_change_password: boolean;
+  };
+  expiresIn: number; // Requerido por la T026
 }
 
-const toUserResponse = (user: {
-  id: string;
-  username: string;
-  fullName: string;
-  email: string;
-  role: string;
-  status: string;
-  mustChangePassword: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}): Omit<User, 'passwordHash'> => ({
-  id: user.id,
-  username: user.username,
-  fullName: user.fullName,
-  email: user.email,
-  role: user.role as User['role'],
-  status: user.status as User['status'],
-  mustChangePassword: user.mustChangePassword,
-  createdAt: user.createdAt.toISOString(),
-  updatedAt: user.updatedAt.toISOString(),
-});
-
-/**
- * Autentica un usuario con email y contraseña
- * @param input - Credenciales del usuario
- * @returns Usuario y token JWT
- * @throws ServiceError si las credenciales son inválidas o el estado no permite login
- */
 export async function login(input: LoginInput): Promise<LoginResult> {
-  const email = ensureEmail(input.email);
-
   if (!input.password) {
     fail(400, 'VALIDATION_ERROR', {
       key: 'errors.auth.passwordRequired',
@@ -58,20 +35,22 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  // Buscar usuario por email
-  const user = await prisma.user.findUnique({
-    where: { email },
+  // 2. Buscar usuario por email O username
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { email: input.identifier },
+        { username: input.identifier }
+      ]
+    },
     select: {
       id: true,
       username: true,
-      fullName: true,
       email: true,
       role: true,
       status: true,
       passwordHash: true,
       mustChangePassword: true,
-      createdAt: true,
-      updatedAt: true,
     },
   });
 
@@ -82,10 +61,8 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  const authenticatedUser = user!;
-
-  // Verificar contraseña
-  const isPasswordValid = await verifyPassword(input.password, authenticatedUser.passwordHash);
+  // 3. Verificar contraseña
+  const isPasswordValid = await verifyPassword(input.password, user!.passwordHash);
 
   if (!isPasswordValid) {
     fail(401, 'UNAUTHORIZED', {
@@ -94,21 +71,29 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     });
   }
 
-  // Validar estado del usuario
-  const status = parseStatus(authenticatedUser.status);
-  ensureLoginAllowed(status);
+  // Validar estado
+  ensureLoginAllowed(parseStatus(user!.status));
 
-  // Generar token JWT
+  // 4. Generar Token y definir expiración exacta
+  const expiresIn = 28800; // 8 horas en segundos
   const token = generateToken({
-    userId: authenticatedUser.id,
-    username: authenticatedUser.username,
-    email: authenticatedUser.email,
-    role: authenticatedUser.role,
-    must_change_password: authenticatedUser.mustChangePassword,
+    userId: user!.id,
+    username: user!.username,
+    email: user!.email,
+    role: user!.role,
+    must_change_password: user!.mustChangePassword,
   });
 
+  // 5. Retornar formato exacto solicitado (sin passwordHash)
   return {
-    user: toUserResponse(authenticatedUser),
     token,
+    user: {
+      id: user!.id,
+      username: user!.username,
+      email: user!.email,
+      role: user!.role,
+      must_change_password: user!.mustChangePassword
+    },
+    expiresIn
   };
 }
