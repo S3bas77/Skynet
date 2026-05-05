@@ -10,12 +10,12 @@ export const loginThunk = createAsyncThunk(
   'auth/login',
   async (data: LoginData, { rejectWithValue }) => {
     try {
-    const response = await authService.login(data);
-    const token = response.token;
-    localStorage.setItem('token', token);
-    return token;
-    } catch (error: any) {
-      return rejectWithValue(error.message);
+      const response = await authService.login(data);
+      return response;
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Error inesperado';
+      return rejectWithValue(message);
     }
   }
 );

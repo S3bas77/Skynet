@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import users from './users.route';
-import dashboard from './dashboard.route';
-
+import auth from './auth.route';
+import user from './user.routes';
 const router = Router();
 
-router.use(users);
-router.use(dashboard);
+router.use('/auth', auth);
+router.use('/user', user);
+
 
 export default router;

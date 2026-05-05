@@ -10,12 +10,21 @@ export interface LoginResponse {
   user: {
     id: string;
     email: string;
+    name: string; // agregado para coincidir con interfaz User del slice
   };
 }
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
-    const response = await apiClient.post('/auth/login', credentials);
+    const response = await apiClient.post<LoginResponse>('/auth/login', credentials);
+
+    // Persistir token para que el interceptor lo incluya en requests futuros
+    localStorage.setItem('token', response.data.token);
+
     return response.data;
+  },
+
+  logout(): void {
+    localStorage.removeItem('token');
   },
 };

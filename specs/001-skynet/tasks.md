@@ -22,6 +22,7 @@ description: "Generated task list for SkyNet feature implementation"
 ## Phase 2: Foundational
 
 - [ ] T011 Create PostgreSQL connection and Prisma client configuration in `backend/prisma/schema.prisma` and `backend/src/config/database.ts`
+- [x] T011a Provision local PostgreSQL with root `docker-compose.yml` (`db` service, `skynet-postgres` container, `db_data` persistent volume, exposed `5432` port) and set `DATABASE_URL=postgresql://skynet_user:skynet_pass@localhost:5432/skynet?schema=public` in `backend/.env.example` and the task documentation; run `docker compose up -d`, `cd backend && npx prisma generate`, `cd backend && npx prisma migrate dev --name init` (dev) or `cd backend && npx prisma migrate deploy` (CI/production), then verify with `cd backend && npx prisma migrate status` or `cd backend && npx prisma db pull`
 - [ ] T012 Define `User`, `Group`, `GroupMembership`, `AuditLog`, and `ServerSnapshot` models in `backend/prisma/schema.prisma`
 - [ ] T013 Create backend entity type definitions for `User`, `Group`, `AuditLog`, and `ServerSnapshot` in `backend/src/types/entities.ts` (derived from Prisma models; used for API responses and service layer)
 - [ ] T013a Create frontend entity type definitions for `User`, `Group`, `AuditLog`, and `ServerSnapshot` in `frontend/src/types/entities.ts` (mirrors backend types for API response handling)
@@ -70,7 +71,7 @@ description: "Generated task list for SkyNet feature implementation"
 - [ ] T039 [US2] Create user service in `backend/src/services/user.service.ts` for create, read, update, delete, block, unblock, and reactivate operations; password reset generates temporary password and sets must_change_password flag; reactivate changes status from deactivated/pending_deletion to active
 - [ ] T040 [US2] Create user controller in `backend/src/controllers/user.controller.ts` exposing CRUD, block/unblock/reactivate actions, and reset-password (returns temporary password only)
 - [ ] T041 [US2] Create user routes in `backend/src/routes/user.routes.ts` with `GET /api/users`, `GET /api/users/:id`, `POST /api/users`, `PUT /api/users/:id`, `DELETE /api/users/:id`, `POST /api/users/:id/block`, `POST /api/users/:id/unblock`, `POST /api/users/:id/reactivate`, `POST /api/users/:id/reset-password` (returns temporary password)
-- [ ] T042 [US2] Add backend user validation in `backend/src/validators/user.validator.ts` including unique username/email, role restrictions (teachers cannot create/edit admin users, can only create teacher/student roles), and last admin protection
+- [x] T042 [US2] Add backend user validation in `backend/src/validators/user.validator.ts` including unique username/email, role restrictions (teachers cannot create/edit admin users, can only create teacher/student roles), and last admin protection
 - [ ] T043 [US2] Create frontend user list page in `frontend/src/pages/UserListPage.tsx` with filters for role and status; hide admin users from teacher view
 - [ ] T044 [US2] Create frontend user form page in `frontend/src/pages/UserFormPage.tsx` for create/edit with role-based field restrictions (admins: all fields; teachers: username/full_name/email/role on creation, full_name/email on edit)
 - [ ] T045 [US2] Create frontend user service in `frontend/src/services/userService.ts` for user API calls with role-based permission checking

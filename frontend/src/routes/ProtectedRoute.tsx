@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
 import type { ReactNode } from 'react';
 
@@ -7,16 +7,14 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ children }: Props) => {
-  const { isAuthenticated, loading } = useAppSelector(
-    (state) => state.auth
+  const isAuthenticated = useAppSelector(
+    (state) => state.auth.isAuthenticated
   );
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    // Guarda la ruta original para redirigir después del login
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return <>{children}</>;

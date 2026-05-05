@@ -22,17 +22,9 @@ import { error } from '../utils/response';
  *   el intento de acceso denegado en el `AuditLog` (si está disponible).
  */
 
-interface UserRequest extends Request {
-  user?: {
-    id?: string;
-    role?: string;
-    [key: string]: any;
-  } | null;
-}
-
 // actionType could be determined by route/method in a real app. Placeholder values below.
 export const authorize = (...allowedRoles: string[]) => {
-  return (req: UserRequest, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
       return error(res, 'UNAUTHORIZED', 401);
     }
