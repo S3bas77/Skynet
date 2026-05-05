@@ -52,11 +52,14 @@ export type AuditLog = {
 };
 
 export type ServerSnapshot = {
-  id: string;
-  cpuUsage?: number | null;
-  memoryUsage?: number | null;
-  diskUsage?: number | null;
-  capturedAt: string;
+  server_status: 'healthy' | 'degraded' | 'offline';
+  ram_used_percent: number | null;
+  swap_used_percent: number | null;
+  disk_used_percent: number | null;
+  process_count: number | null;
+  mounted_filesystems_count: number | null;
+  captured_at: string;
+  server_time: string;
 };
 
 /**
