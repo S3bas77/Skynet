@@ -10,41 +10,36 @@ import {
   reactivateUser,
   resetPassword,
 } from '../controllers/user.controller';
+import authenticateToken from '../middleware/auth.middleware';
+import { authorize } from '../middleware/authorization.middleware';
 
 const router = Router();
 
-// Middleware hooks (comentados como ejemplo)
-// import authMiddleware from '../middleware/auth.middleware';
-// import authorizationMiddleware from '../middleware/authorization.middleware';
-// import { validateCreateUser, validateUpdateUser } from '../validators/user.validator';
+// GET /user
+router.get('/', authenticateToken, authorize('admin', 'teacher'), listUsers);
 
-// GET /users
-router.get('/', listUsers);
+// GET /user/:id
+router.get('/:id', authenticateToken, authorize('admin', 'teacher'), getUser);
 
-// GET /users/:id
-router.get('/:id', getUser);
+// POST /user
+router.post('/', authenticateToken, authorize('admin'), createUser);
 
-// POST /users
-router.post('/', createUser);
+// PUT /user/:id
+router.put('/:id', authenticateToken, authorize('admin', 'teacher'), updateUser);
 
-// PUT /users/:id
-router.put('/:id', updateUser);
+// DELETE /user/:id
+router.delete('/:id', authenticateToken, authorize('admin'), deleteUser);
 
-// DELETE /users/:id
-router.delete('/:id', deleteUser);
+// POST /user/:id/block
+router.post('/:id/block', authenticateToken, authorize('admin'), blockUser);
 
-// POST /users/:id/block
-router.post('/:id/block', blockUser);
+// POST /user/:id/unblock
+router.post('/:id/unblock', authenticateToken, authorize('admin'), unblockUser);
 
-// POST /users/:id/unblock
-router.post('/:id/unblock', unblockUser);
+// POST /user/:id/reactivate
+router.post('/:id/reactivate', authenticateToken, authorize('admin'), reactivateUser);
 
-// POST /users/:id/reactivate
-router.post('/:id/reactivate', reactivateUser);
-
-// POST /users/:id/reset-password
-router.post('/:id/reset-password', resetPassword);
-
-// Ejemplo de montaje: app.use('/api', userRoutes)
+// POST /user/:id/reset-password
+router.post('/:id/reset-password', authenticateToken, authorize('admin'), resetPassword);
 
 export default router;
