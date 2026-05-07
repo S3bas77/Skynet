@@ -1,35 +1,37 @@
 import React from 'react';
-
-// Exportamos el tipo para poder reutilizarlo en la tabla
-export type UserStatus = 'activo' | 'inactivo' | 'bloqueado';
+import type { UserStatus } from '../../types/user';
 
 interface UserStatusBadgeProps {
   status: UserStatus;
 }
 
 export const UserStatusBadge: React.FC<UserStatusBadgeProps> = ({ status }) => {
-  // Clases base de Tailwind compartidas por todos los badges
   const baseClasses = "px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full";
   
-  // Asignación dinámica de colores según el estado
   let statusClasses = "";
+  let displayStatus = "";
   
   switch (status) {
-    case 'activo':
+    case 'active':
       statusClasses = "bg-green-100 text-green-800";
+      displayStatus = "Activo";
       break;
-    case 'inactivo':
+    case 'deactivated':
       statusClasses = "bg-gray-100 text-gray-800";
+      displayStatus = "Inactivo"; 
       break;
-    case 'bloqueado':
+    case 'blocked':
       statusClasses = "bg-red-100 text-red-800";
+      displayStatus = "Bloqueado";
+      break;
+    case 'pending_deletion':
+      statusClasses = "bg-orange-100 text-orange-800";
+      displayStatus = "En eliminación";
       break;
     default:
       statusClasses = "bg-gray-100 text-gray-800";
+      displayStatus = "Desconocido";
   }
-
-  // Capitalizamos la primera letra (ej. "activo" -> "Activo")
-  const displayStatus = status.charAt(0).toUpperCase() + status.slice(1);
 
   return (
     <span className={`${baseClasses} ${statusClasses}`}>
