@@ -1,39 +1,46 @@
 import { Request, Response, NextFunction } from 'express';
 import prisma from '../config/database';
 
+const EXCLUDED_PATH_PATTERNS = [
+  /\/auth\/login(?:\/|$)/i,
+  /\/auth\/logout(?:\/|$)/i,
+  /\/reset-password(?:\/|$)/i,
+  /\/password-change(?:\/|$)/i,
+  /\/change-password(?:\/|$)/i,
+];
+
+const isExcludedPath = (path: string): boolean => EXCLUDED_PATH_PATTERNS.some((pattern) => pattern.test(path));
+
 /**
  * Middleware to update the last activity of the authenticated user.
  * Runs asynchronously without blocking the request.
  */
 export const updateActivity = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  // Check if user is authenticated
   if (!req.user) {
     return next();
   }
 
-  // Exclude sensitive auth routes
-  const excludedPaths = ['/api/auth/login', '/api/auth/logout'];
-  if (excludedPaths.includes(req.path)) {
+  const requestPath = req.originalUrl || req.path;
+  if (isExcludedPath(requestPath)) {
     return next();
   }
 
-  // Check for password reset route
-  if (req.path.startsWith('/api/user/') && req.path.endsWith('/reset-password')) {
-    return next();
-  }
+  const userId = req.user.id;
 
-  const userId = (req.user as any).id; // Assuming req.user has id
+  res.on('finish', () => {
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      return;
+    }
 
-  // Update asynchronously without awaiting
-  prisma.user
-    .update({
-      where: { id: userId },
-      data: { lastActivityAt: new Date() },
-    })
-    .catch((error) => {
-      // Log error but do not fail the request
-      console.error('Failed to update user activity:', error);
-    });
+    prisma.user
+      .update({
+        where: { id: userId },
+        data: { lastActivityAt: new Date() },
+      })
+      .catch((error) => {
+        console.error('Failed to update user activity:', error);
+      });
+  });
 
   next();
 };
