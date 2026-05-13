@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
-import { ActionType, Prisma } from '@prisma/client';
-import prisma from '../config/database';
+import { getAuditLogs as getAuditLogsService } from '../services/audit.service';
 import { success, error as respondError } from '../utils/response';
 
 const isValidISODate = (value: string): boolean => !isNaN(new Date(value).getTime());
@@ -56,45 +55,18 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
       offset = parseInt(rawOffset, 10);
     }
 
-    const where: Prisma.AuditLogWhereInput = {};
+    const result = await getAuditLogsService({
+      userId,
+      action,
+      entity,
+      entityType,
+      startDate: startDate ? new Date(startDate) : undefined,
+      endDate: endDate ? new Date(endDate) : undefined,
+      limit,
+      offset,
+    });
 
-    if (userId) {
-      where.actorUserId = userId;
-    }
-
-    if (action) {
-      const normalized = action.trim().toUpperCase();
-      if (Object.values(ActionType).includes(normalized as ActionType)) {
-        where.actionType = normalized as ActionType;
-      }
-    }
-
-    if (entityType) {
-      where.targetType = entityType;
-    }
-
-    if (entity) {
-      where.targetId = entity;
-    }
-
-    if (startDate || endDate) {
-      where.createdAt = {
-        ...(startDate ? { gte: new Date(startDate) } : {}),
-        ...(endDate ? { lte: new Date(endDate) } : {}),
-      };
-    }
-
-    const [logs, total] = await Promise.all([
-      prisma.auditLog.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        skip: offset,
-      }),
-      prisma.auditLog.count({ where }),
-    ]);
-
-    return success(res, { data: logs, total, limit, offset });
+    return success(res, result);
   } catch (err) {
     console.error('AuditController.getAuditLogs error:', err);
     return respondError(res, 'Error interno del servidor', 500);
