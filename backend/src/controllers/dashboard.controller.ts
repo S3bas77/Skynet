@@ -12,7 +12,7 @@ import { success, error as respondError } from '../utils/response';
 export const getDashboard = async (req: Request, res: Response): Promise<Response> => {
   try {
     const dashboardData = await getDashboardData();
-    return success(res, dashboardData, 'Dashboard data retrieved successfully');
+    return success(res, dashboardData, 'Datos del dashboard obtenidos correctamente');
   } catch (err) {
     return respondError(res, err as Error);
   }
