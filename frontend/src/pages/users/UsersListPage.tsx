@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserTable } from '../../components/users/UserTable';
 import type { User, UserRole, UserStatus } from '../../types/user';
+import { getUsers } from '../../services/user.service';
 
 export const UsersListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -16,15 +17,9 @@ export const UsersListPage: React.FC = () => {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const data = await getUsers();
+        setUsers(data);
         
-        const mockData: User[] = [
-          { id: '1', name: 'Julio Oliva', email: 'julio@pro.upb.edu', role: 'admin', status: 'active' },
-          { id: '2', name: 'Fabricio Pinto', email: 'fabricio@oso.com', role: 'teacher', status: 'deactivated' },
-          { id: '3', name: 'PapaLM', email: 'papaLM@hacker.com', role: 'student', status: 'blocked' },
-        ];
-        
-        setUsers(mockData);
       } catch (err) {
         setError('No se pudo cargar la lista de usuarios. Inténtalo de nuevo.');
       } finally {

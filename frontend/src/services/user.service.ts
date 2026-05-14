@@ -32,6 +32,14 @@ export const getUserById = async (id: string): Promise<User> => {
   return mapBackendUserToUser(user);
 };
 
+export const getUsers = async (): Promise<User[]> => {
+  const response = await apiClient.get('/user');
+
+  const users = response.data.data.users ?? [];
+
+  return users.map(mapBackendUserToUser);
+};
+
 export const createUser = async (payload: UserFormValues): Promise<User> => {
   const response = await apiClient.post('/user', {
     username: getUsernameFromEmail(payload.email),

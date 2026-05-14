@@ -4,6 +4,7 @@ import { logout } from '../store/slices/authSlice';
 import { authService } from '../services/auth.service';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // ── Mock data ────────────────────────────────────────────────────────────────
 
@@ -22,10 +23,10 @@ const recentUsers = [
 ];
 
 const navItems = [
-  { label: 'Tablero', icon: '⊕', active: true },
-  { label: 'Usuarios', icon: '👤', active: false },
-  { label: 'Grupos', icon: '👥', active: false },
-  { label: 'Registros', icon: '🗒', active: false },
+  { label: 'Tablero', icon: '⊕', path: '/' },
+  { label: 'Usuarios', icon: '👤', path: '/users' },
+  { label: 'Grupos', icon: '👥', path: '/groups' },
+  { label: 'Registros', icon: '🗒', path: '/audit-logs' },
 ];
 
 // ── Stat card colors ─────────────────────────────────────────────────────────
@@ -71,10 +72,11 @@ const Avatar = ({ name, size = 32 }: { name: string; size?: number }) => {
 // ── Main component ────────────────────────────────────────────────────────────
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const location = useLocation();
   const user = useAppSelector((state) => state.auth.user);
   const now = useClock();
-  const [activeNav, setActiveNav] = useState('Tablero');
 
   const handleLogout = () => {
     authService.logout();
@@ -96,12 +98,12 @@ const Dashboard = () => {
 
         {/* Nav */}
         <nav className="flex flex-col gap-1 flex-1">
-          {navItems.map(({ label, icon }) => {
-            const isActive = activeNav === label;
+          {navItems.map(({ label, icon, path }) => {
+            const isActive = location.pathname === path;
             return (
               <button
                 key={label}
-                onClick={() => setActiveNav(label)}
+                onClick={() => navigate(path)}
                 className={[
                   'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-left w-full',
                   isActive

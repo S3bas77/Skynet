@@ -16,10 +16,13 @@ interface AuthState {
   error: string | null;
 }
 
+const token = localStorage.getItem('token');
+const user = localStorage.getItem('user');
+
 const initialState: AuthState = {
-  user: null,
-  token: null,
-  isAuthenticated: false,
+  user: user ? JSON.parse(user) : null,
+  token,
+  isAuthenticated: !!token,
   loading: false,
   error: null,
 };
@@ -37,6 +40,8 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
     },
     logout: (state) => {
+      localStorage.removeItem('token');
+
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
