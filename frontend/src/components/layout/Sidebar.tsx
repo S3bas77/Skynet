@@ -33,18 +33,18 @@ export const Sidebar: FC = () => {
   };
 
   return (
-    <aside className="w-72 min-w-[18rem] shrink-0 bg-white border-r border-slate-200 px-4 py-6 hidden md:flex md:flex-col">
-      <div className="flex items-center gap-3 px-2 mb-10">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center text-white text-base font-semibold">
+    <aside className="w-60 min-w-[16rem] shrink-0 bg-white border-r border-slate-200 px-3 py-5 hidden md:flex md:flex-col">
+      <div className="flex items-center gap-3 px-2 mb-8">
+        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center text-white text-sm font-semibold">
           S
         </div>
         <div>
-          <p className="text-lg font-bold text-slate-900">SkyNet</p>
-          <p className="text-sm text-slate-500">Panel administrativo</p>
+          <p className="text-base font-semibold text-slate-900">SkyNet</p>
+          <p className="text-[11px] text-slate-500">Panel administrativo</p>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1">
+      <nav className="flex-1 space-y-1.5">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
@@ -52,31 +52,31 @@ export const Sidebar: FC = () => {
               key={item.path}
               type="button"
               onClick={() => navigate(item.path)}
-              className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-100'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <span className="text-base">{item.icon}</span>
+              <span className="text-sm">{item.icon}</span>
               {item.label}
             </button>
           );
         })}
       </nav>
 
-      <div className="mt-6 flex-1 border-t border-slate-200 pt-6">
+      <div className="mt-6 flex-1 border-t border-slate-200 pt-5">
         <div className="flex items-center gap-3 px-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 font-semibold">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 font-semibold text-sm">
             {avatarLetters(user?.name ?? 'US')}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-900">{user?.name ?? 'Usuario'}</p>
-            <p className="text-xs text-slate-500">Administrador</p>
+            <p className="text-[11px] text-slate-500">Administrador</p>
           </div>
         </div>
-        <div className="mt-6 px-2">
-          <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 hover:bg-slate-100" onClick={handleLogout}>
+        <div className="mt-5 px-2">
+          <Button variant="ghost" size="sm" className="w-full justify-start rounded-2xl text-slate-600 hover:bg-slate-100" onClick={handleLogout}>
             ⏻ Salir
           </Button>
         </div>

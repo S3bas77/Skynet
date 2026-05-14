@@ -5,6 +5,7 @@ import Dashboard from '../pages/Dashboard';
 import GroupsPage from '../pages/groups/GroupsPage';
 import AuditLogsPage from '../pages/audit/AuditLogsPage';
 import UserFormPage from '../pages/users/UserFormPage';
+import UserDetailPage from '../pages/users/UserDetailPage';
 import ForceChangePasswordPage from '../pages/auth/ForceChangePasswordPage';
 import { UsersListPage } from '../pages/users/UsersListPage';
 
@@ -49,6 +50,15 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <UserFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/users/:id"
+        element={
+          <ProtectedRoute>
+            <UserDetailPage />
           </ProtectedRoute>
         }
       />

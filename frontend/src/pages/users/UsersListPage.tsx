@@ -1,11 +1,13 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserTable } from '../../components/users/UserTable';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import type { User, UserRole, UserStatus } from '../../types/user';
-import { getUsers } from '../../services/user.service';
+import { deleteUser, blockUser, unblockUser, getUsers } from '../../services/user.service';
+
+const PAGE_SIZE = 10;
 
 export const UsersListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,46 +17,88 @@ export const UsersListPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterRole, setFilterRole] = useState<UserRole | ''>('');
   const [filterStatus, setFilterStatus] = useState<UserStatus | ''>('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await getUsers({
+        page,
+        limit: PAGE_SIZE,
+        search: searchTerm.trim() || undefined,
+        role: filterRole || undefined,
+        status: filterStatus || undefined,
+      });
+
+      setUsers(response.users);
+      setPagination(response.pagination);
+    } catch (err) {
+      setError('No se pudo cargar la lista de usuarios. Inténtalo de nuevo.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        setLoading(true);
-        const data = await getUsers();
-        setUsers(data);
-      } catch (err) {
-        setError('No se pudo cargar la lista de usuarios. Inténtalo de nuevo.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchUsers();
-  }, []);
+  }, [page, searchTerm, filterRole, filterStatus]);
 
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const normalized = searchTerm.trim().toLowerCase();
-      const matchesSearch =
-        user.name.toLowerCase().includes(normalized) ||
-        user.email.toLowerCase().includes(normalized);
-
-      const matchesRole = filterRole === '' || user.role === filterRole;
-      const matchesStatus = filterStatus === '' || user.status === filterStatus;
-
-      return matchesSearch && matchesRole && matchesStatus;
-    });
-  }, [users, searchTerm, filterRole, filterStatus]);
+  const resetFilters = () => {
+    setSearchTerm('');
+    setFilterRole('');
+    setFilterStatus('');
+    setPage(1);
+  };
 
   const stats = useMemo(
     () => ({
-      total: filteredUsers.length,
-      active: filteredUsers.filter((item) => item.status === 'active').length,
-      blocked: filteredUsers.filter((item) => item.status === 'blocked').length,
-      deactivated: filteredUsers.filter((item) => item.status === 'deactivated').length,
+      total: pagination.total,
+      active: users.filter((item) => item.status === 'active').length,
+      blocked: users.filter((item) => item.status === 'blocked').length,
+      deactivated: users.filter((item) => item.status === 'deactivated').length,
     }),
-    [filteredUsers]
+    [users, pagination.total]
   );
+
+  const handleDelete = async (user: User) => {
+    const confirmed = window.confirm(`¿Eliminar al usuario ${user.name}? Esta acción no se puede deshacer.`);
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteUser(user.id);
+      await fetchUsers();
+    } catch (err) {
+      setError('No se pudo eliminar el usuario. Intenta de nuevo.');
+    }
+  };
+
+  const handleToggleBlock = async (user: User) => {
+    try {
+      if (user.status === 'blocked') {
+        await unblockUser(user.id);
+      } else {
+        await blockUser(user.id);
+      }
+      await fetchUsers();
+    } catch (err) {
+      setError('No se pudo cambiar el estado. Intenta de nuevo.');
+    }
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= pagination.totalPages) {
+      setPage(newPage);
+    }
+  };
 
   return (
     <DashboardLayout
@@ -69,20 +113,20 @@ export const UsersListPage: React.FC = () => {
       <div className="w-full space-y-6">
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
           <Card padding="md" className="border-slate-200">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total usuarios</p>
-            <p className="mt-4 text-3xl font-semibold text-slate-900">{stats.total}</p>
+            <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">Total usuarios</p>
+            <p className="mt-3 text-2xl font-semibold text-slate-900">{stats.total}</p>
           </Card>
           <Card padding="md" className="border-slate-200">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Activos</p>
-            <p className="mt-4 text-3xl font-semibold text-slate-900">{stats.active}</p>
+            <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">Activos</p>
+            <p className="mt-3 text-2xl font-semibold text-slate-900">{stats.active}</p>
           </Card>
           <Card padding="md" className="border-slate-200">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Bloqueados</p>
-            <p className="mt-4 text-3xl font-semibold text-slate-900">{stats.blocked}</p>
+            <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">Bloqueados</p>
+            <p className="mt-3 text-2xl font-semibold text-slate-900">{stats.blocked}</p>
           </Card>
           <Card padding="md" className="border-slate-200">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Inactivos</p>
-            <p className="mt-4 text-3xl font-semibold text-slate-900">{stats.deactivated}</p>
+            <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">Inactivos</p>
+            <p className="mt-3 text-2xl font-semibold text-slate-900">{stats.deactivated}</p>
           </Card>
         </div>
 
@@ -91,15 +135,7 @@ export const UsersListPage: React.FC = () => {
             title="Filtro rápido"
             subtitle="Busca y filtra usuarios por nombre, rol o estado de manera rápida."
             action={
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm('');
-                  setFilterRole('');
-                  setFilterStatus('');
-                }}
-              >
+              <Button variant="secondary" size="sm" onClick={resetFilters}>
                 Limpiar
               </Button>
             }
@@ -112,7 +148,10 @@ export const UsersListPage: React.FC = () => {
                 type="text"
                 placeholder="Buscar por nombre o email"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
               />
             </div>
@@ -120,7 +159,10 @@ export const UsersListPage: React.FC = () => {
               <label className="text-sm font-medium text-slate-700">Rol</label>
               <select
                 value={filterRole}
-                onChange={(e) => setFilterRole(e.target.value as UserRole | '')}
+                onChange={(e) => {
+                  setFilterRole(e.target.value as UserRole | '');
+                  setPage(1);
+                }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
               >
                 <option value="">Todos los Roles</option>
@@ -133,7 +175,10 @@ export const UsersListPage: React.FC = () => {
               <label className="text-sm font-medium text-slate-700">Estado</label>
               <select
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as UserStatus | '')}
+                onChange={(e) => {
+                  setFilterStatus(e.target.value as UserStatus | '');
+                  setPage(1);
+                }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
               >
                 <option value="">Todos los Estados</option>
@@ -157,15 +202,34 @@ export const UsersListPage: React.FC = () => {
             <div className="flex flex-col gap-4 border-b border-slate-200 bg-slate-50 px-6 py-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Usuarios</p>
-                <p className="text-sm text-slate-500">Mostrando {filteredUsers.length} usuarios</p>
+                <p className="text-sm text-slate-500">Página {pagination.page} de {pagination.totalPages} — {pagination.total} usuarios</p>
               </div>
               <Button variant="primary" size="sm" onClick={() => navigate('/users/create')}>
                 + Crear Usuario
               </Button>
             </div>
             <div className="p-6">
-              <UserTable users={filteredUsers} />
+              <UserTable
+                users={users}
+                onView={(user) => navigate(`/users/${user.id}`)}
+                onEdit={(user) => navigate(`/users/${user.id}/edit`)}
+                onToggleBlock={handleToggleBlock}
+                onDelete={handleDelete}
+              />
             </div>
+            {pagination.totalPages > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+                <p className="text-sm text-slate-500">Página {pagination.page} de {pagination.totalPages}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="ghost" size="sm" className="px-3 py-1" disabled={pagination.page <= 1} onClick={() => handlePageChange(pagination.page - 1)}>
+                    Anterior
+                  </Button>
+                  <Button variant="ghost" size="sm" className="px-3 py-1" disabled={pagination.page >= pagination.totalPages} onClick={() => handlePageChange(pagination.page + 1)}>
+                    Siguiente
+                  </Button>
+                </div>
+              </div>
+            ) : null}
           </Card>
         )}
       </div>

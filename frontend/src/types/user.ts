@@ -11,4 +11,5 @@ export type UserFormValues = {
 
 export type User = UserFormValues & {
   id: string;
+  group?: string | null;
 };

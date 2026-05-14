@@ -97,10 +97,10 @@ const Dashboard = () => {
             <Card key={label} padding="md" className="border-slate-200">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{label}</p>
-                  <p className="mt-4 text-3xl font-semibold text-slate-900">{value}</p>
+                  <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">{label}</p>
+                  <p className="mt-3 text-2xl font-semibold text-slate-900">{value}</p>
                 </div>
-                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-slate-100 to-white p-3 text-lg text-slate-700">{label.charAt(0)}</div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-base text-slate-700">{label.charAt(0)}</div>
               </div>
             </Card>
           ))}
@@ -113,7 +113,7 @@ const Dashboard = () => {
               <h3 className="text-sm font-semibold">Servidor</h3>
             </div>
             <p className="text-sm text-indigo-500 font-medium mb-2">skynet.upb.edu</p>
-            <div className="space-y-1 text-xs text-slate-500">
+            <div className="space-y-1 text-[12px] text-slate-500">
               <p>Apache</p>
               <p>PHP versión 7.4.33</p>
               <p>DB versión 5.5.68-MariaDB</p>
@@ -126,10 +126,10 @@ const Dashboard = () => {
             </div>
             <p className="text-sm font-mono text-slate-700 mb-3">[{fmt(now)}]</p>
             <div className="flex items-center gap-2 text-xs text-indigo-500 font-medium mb-1">
-              <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
               Conectado desde
             </div>
-            <p className="text-xs text-slate-400 font-mono">190.128.xxx.xxxx ████████</p>
+            <p className="text-[11px] text-slate-400 font-mono">190.128.xxx.xxxx ████████</p>
           </Card>
           <Card padding="md" className="border-slate-200">
             <div className="flex items-center justify-between mb-3">
@@ -155,27 +155,27 @@ const Dashboard = () => {
                 Ver todos ▾
               </button>
             </div>
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-slate-400 border-b border-slate-100">
-                  <th className="text-left pb-2 font-medium">Evento</th>
-                  <th className="text-left pb-2 font-medium">Usuario</th>
-                  <th className="text-left pb-2 font-medium">Acción</th>
+                <tr className="text-slate-500 uppercase text-[11px] tracking-[0.12em] border-b border-slate-100">
+                  <th className="text-left pb-2 font-semibold">Evento</th>
+                  <th className="text-left pb-2 font-semibold">Usuario</th>
+                  <th className="text-left pb-2 font-semibold">Acción</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-slate-100">
                 {recentLogs.map(({ id, user: u, action }) => (
                   <tr key={id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-2.5">
-                      <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-400 text-sm">👤</div>
+                    <td className="py-3">
+                      <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-500 text-sm">👤</div>
                     </td>
-                    <td className="py-2.5">
+                    <td className="py-3">
                       <div className="flex items-center gap-2">
                         <Avatar name={u} size={24} />
                         <span className="text-slate-700 font-medium">{u}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 text-slate-500">{action}</td>
+                    <td className="py-3 text-slate-500">{action}</td>
                   </tr>
                 ))}
               </tbody>
@@ -196,26 +196,26 @@ const Dashboard = () => {
               </div>
               <Button size="sm">+ Crear Usuario</Button>
             </div>
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-slate-400 border-b border-slate-100">
+                <tr className="text-slate-500 uppercase text-[11px] tracking-[0.12em] border-b border-slate-100">
                   {['Nombre', 'Email', 'Rol', 'Estado'].map((header) => (
-                    <th key={header} className="text-left pb-2 font-medium">{header}</th>
+                    <th key={header} className="text-left pb-2 font-semibold">{header}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-slate-100">
                 {recentUsers.map(({ id, name, email, role, active }) => (
                   <tr key={id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-2.5">
+                    <td className="py-3">
                       <div className="flex items-center gap-2">
                         <Avatar name={name} size={24} />
                         <span className="text-slate-700 font-medium">{name}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 text-slate-400 truncate max-w-[100px]">{email}</td>
-                    <td className="py-2.5 text-slate-500">{role}</td>
-                    <td className="py-2.5">
+                    <td className="py-3 text-slate-400 truncate max-w-[100px]">{email}</td>
+                    <td className="py-3 text-slate-500">{role}</td>
+                    <td className="py-3">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
                         {active ? 'Activo' : 'Inactivo'}
                       </span>

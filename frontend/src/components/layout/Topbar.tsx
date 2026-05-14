@@ -20,24 +20,24 @@ export const Topbar: FC<TopbarProps> = ({ title, subtitle, actions }) => {
   const user = useAppSelector((state) => state.auth.user);
 
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 py-4 shadow-sm">
+    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur-sm px-4 py-3 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-slate-500">{subtitle}</p> : null}
+          <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+          {subtitle ? <p className="mt-1 text-sm text-slate-500 max-w-2xl">{subtitle}</p> : null}
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
             <span>👋</span>
             <span>Hola, {user?.name ? user.name.split(' ')[0] : 'Usuario'}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="rounded-2xl">🔍</Button>
-            <Button variant="ghost" size="sm" className="rounded-2xl">🔔</Button>
-            <Button variant="ghost" size="sm" className="rounded-2xl">🔄</Button>
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 font-semibold">
+            <Button variant="ghost" size="sm" className="rounded-xl">🔍</Button>
+            <Button variant="ghost" size="sm" className="rounded-xl">🔔</Button>
+            <Button variant="ghost" size="sm" className="rounded-xl">🔄</Button>
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm">
               {avatarLetters(user?.name ?? 'US')}
             </div>
           </div>
