@@ -1,76 +1,44 @@
+import type { Group } from '@prisma/client';
+
 export enum AuditActionType {
-  CREATE = 'CREATE',
-  UPDATE = 'UPDATE',
-  DELETE = 'DELETE',
+  CREATE,
+  UPDATE,
+  DELETE,
 }
 
 export enum AuditTargetType {
-  GROUP = 'GROUP',
-  GROUP_MEMBERSHIP = 'GROUP_MEMBERSHIP',
+  GROUP,
+  GROUP_MEMBERSHIP,
 }
 
-// ─── Modelos base (espejo de los modelos Prisma) ─────────────────────────────
-
-export interface Group {
-  id: string;
+export type CreateGroupDto = {
   name: string;
-  description: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
+  description?: string;
+};
 
-export interface GroupMembership {
-  id: string;
+export type UpdateGroupDto = {
   groupId: string;
-  userId: string;
-  role: string | null;
-  createdAt: Date;
-}
-
-// ─── Tipo compuesto requerido por contrato ────────────────────────────────────
+  name?: string;
+  description?: string;
+};
 
 export type GroupMemberEntry = {
   userId: string;
-  role?: string | null;
+  role?: string;
   createdAt: Date;
 };
 
-/**
- * Estructura de respuesta exacta requerida por el contrato de API.
- * getGroupById retorna este tipo, NO un objeto aplanado.
- */
-export type GroupWithMembers = {
-  group: Group;
+export type GroupWithMembers = Group & {
   members: GroupMemberEntry[];
 };
 
-// ─── DTOs de entrada ─────────────────────────────────────────────────────────
-
-export interface CreateGroupDto {
-  name: string;
-  description?: string;
-}
-
-export interface UpdateGroupDto {
-  groupId: string;
-  name?: string;
-  description?: string;
-}
-
-export interface PaginationOptions {
-  page?: number;
-  perPage?: number;
-}
-
-export interface GroupFilters {
-  name?: string;
-}
-
-// ─── DTOs de respuesta ────────────────────────────────────────────────────────
-
-export interface PaginatedGroups {
+export type PaginatedGroups = {
   items: Group[];
   total: number;
   page: number;
   perPage: number;
+<<<<<<< HEAD
 }
+=======
+};
+>>>>>>> c73326d (feature/t060a_ group service with CRUD operations)
