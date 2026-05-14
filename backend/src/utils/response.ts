@@ -1,6 +1,6 @@
 import type { Response } from 'express';
 
-const DEFAULT_MESSAGES: Record<string, string> = {
+export const DEFAULT_MESSAGES: Record<string, string> = {
   NOT_FOUND: 'Recurso no encontrado',
   UNAUTHORIZED: 'No autorizado',
   FORBIDDEN: 'Acceso prohibido',
@@ -71,10 +71,22 @@ const mapServiceErrorToResponse = (error: unknown) => {
   const status = getStatusFromServiceError(error) ?? 500;
   const isServiceError = isServiceErrorLike(error);
 
-  const message =
-    isServiceError && typeof error === 'object' && error !== null && 'message' in error && typeof (error as any).message === 'string'
-      ? (error as any).message
-      : DEFAULT_INTERNAL_ERROR_MESSAGE;
+  let message = DEFAULT_INTERNAL_ERROR_MESSAGE;
+
+  if (isServiceError && typeof error === 'object' && error !== null) {
+    // Prefer mapping by `code` if present and known in our catalog
+    if ('code' in error && typeof (error as any).code === 'string') {
+      const code = (error as any).code as string;
+      if (DEFAULT_MESSAGES[code]) {
+        message = DEFAULT_MESSAGES[code];
+      }
+    }
+
+    // Fallback to explicit message property (ServiceError.message is usually localized)
+    if (message === DEFAULT_INTERNAL_ERROR_MESSAGE && 'message' in error && typeof (error as any).message === 'string') {
+      message = (error as any).message;
+    }
+  }
 
   const errors = getErrorPayloadFromServiceError(error);
 
