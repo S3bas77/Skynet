@@ -85,3 +85,24 @@ export const formatLocal = (date: Date | string | number, format = DEFAULT_LOCAL
     .replace(/mm/g, parts.minute)
     .replace(/ss/g, parts.second);
 };
+
+/**
+ * Retorna la hora actual en America/La_Paz como string formateado.
+ */
+export const getCurrentTime = (): string => {
+  return formatLocal(new Date());
+};
+
+/**
+ * Convierte una fecha dada a America/La_Paz y devuelve un string formateado.
+ */
+export const toLaPazTime = (date: Date | string | number): string => {
+  return formatLocal(date);
+};
+
+/**
+ * Alias para formatear timestamps en America/La_Paz.
+ */
+export const formatTimestamp = (date: Date | string | number, format = DEFAULT_LOCAL_FORMAT): string => {
+  return formatLocal(date, format);
+};

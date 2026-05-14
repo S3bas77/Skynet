@@ -1,5 +1,6 @@
 import { ActionType, Prisma } from '@prisma/client';
 import prisma from '../config/database';
+import { formatLocal } from '../utils/timezone';
 
 export type AuditLogsFilter = {
   userId?: string;
@@ -186,7 +187,10 @@ export const logAction = async (params: AuditActionParams): Promise<void> => {
     targetType: params.targetType?.trim() || DEFAULT_TARGET_TYPE,
     targetId: params.targetId ?? null,
     actionType,
-    detailsJson: safeDetails ?? undefined,
+    detailsJson: {
+      timestampLocal: formatLocal(new Date()),
+      ...(safeDetails ?? {}),
+    },
   },
 });
   } catch (err) {
