@@ -189,7 +189,7 @@ export const logAction = async (params: AuditActionParams): Promise<void> => {
     actionType,
     detailsJson: {
       timestampLocal: formatLocal(new Date()),
-      ...(safeDetails ?? {}),
+      ...(typeof safeDetails === 'object' && safeDetails !== null ? safeDetails : {}),
     },
   },
 });
