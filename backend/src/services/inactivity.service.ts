@@ -16,6 +16,15 @@ import prisma from '../config/database';
 const INACTIVE_THRESHOLD_DAYS = 90; // Días para pasar de active a deactivated
 const DEACTIVATED_THRESHOLD_DAYS = 180; // Días adicionales para pasar de deactivated a pending_deletion
 
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+const createEmptyResult = (): InactivityEvaluationResult => ({
+  totalUsersEvaluated: 0,
+  usersDeactivated: 0,
+  usersPendingDeletion: 0,
+  errors: [],
+});
+
 /**
  * Calcula la diferencia en días entre dos fechas en la zona horaria America/La_Paz
  *
@@ -28,9 +37,8 @@ export const calculateDaysSince = (fromDate: Date, toDate: Date = new Date()): n
     return Infinity; // Si no hay fecha, considerar como infinitamente inactivo
   }
 
-  const msPerDay = 24 * 60 * 60 * 1000;
   const diffMs = toDate.getTime() - fromDate.getTime();
-  const diffDays = Math.floor(diffMs / msPerDay);
+  const diffDays = Math.floor(diffMs / DAY_IN_MS);
 
   return diffDays;
 };
@@ -55,16 +63,11 @@ export interface InactivityEvaluationResult {
  * @returns Resultado de la evaluación
  */
 export const evaluateInactiveActiveUsers = async (): Promise<InactivityEvaluationResult> => {
-  const result: InactivityEvaluationResult = {
-    totalUsersEvaluated: 0,
-    usersDeactivated: 0,
-    usersPendingDeletion: 0,
-    errors: [],
-  };
+  const result = createEmptyResult();
 
   try {
     const now = new Date();
-    const thresholdDate = new Date(now.getTime() - INACTIVE_THRESHOLD_DAYS * 24 * 60 * 60 * 1000);
+    const thresholdDate = new Date(now.getTime() - INACTIVE_THRESHOLD_DAYS * DAY_IN_MS);
 
     // Obtener usuarios activos que han sido inactivos por 90+ días
     // Si last_activity_at es null, considerarlos usando createdAt como fallback
@@ -76,23 +79,20 @@ export const evaluateInactiveActiveUsers = async (): Promise<InactivityEvaluatio
           {
             // last_activity_at menor al threshold
             lastActivityAt: {
-              lt: thresholdDate,
+              lte: thresholdDate,
             },
           },
           {
             // last_activity_at es null y createdAt es anterior al threshold
             lastActivityAt: null,
             createdAt: {
-              lt: thresholdDate,
+              lte: thresholdDate,
             },
           },
         ],
       },
       select: {
         id: true,
-        username: true,
-        lastActivityAt: true,
-        createdAt: true,
       },
     });
 
@@ -101,15 +101,32 @@ export const evaluateInactiveActiveUsers = async (): Promise<InactivityEvaluatio
     // Cambiar estado a 'deactivated' para cada usuario
     for (const user of inactiveUsers) {
       try {
-        const updated = await prisma.user.update({
-          where: { id: user.id },
+        const updated = await prisma.user.updateMany({
+          where: {
+            id: user.id,
+            status: 'active',
+            deletedAt: null,
+            OR: [
+              {
+                lastActivityAt: {
+                  lte: thresholdDate,
+                },
+              },
+              {
+                lastActivityAt: null,
+                createdAt: {
+                  lte: thresholdDate,
+                },
+              },
+            ],
+          },
           data: {
             status: 'deactivated',
             deactivatedAt: now,
           },
         });
 
-        if (updated) {
+        if (updated.count > 0) {
           result.usersDeactivated++;
         }
       } catch (error) {
@@ -134,18 +151,11 @@ export const evaluateInactiveActiveUsers = async (): Promise<InactivityEvaluatio
  * @returns Resultado de la evaluación
  */
 export const evaluateDeactivatedUsers = async (): Promise<InactivityEvaluationResult> => {
-  const result: InactivityEvaluationResult = {
-    totalUsersEvaluated: 0,
-    usersDeactivated: 0,
-    usersPendingDeletion: 0,
-    errors: [],
-  };
+  const result = createEmptyResult();
 
   try {
     const now = new Date();
-    const thresholdDate = new Date(
-      now.getTime() - DEACTIVATED_THRESHOLD_DAYS * 24 * 60 * 60 * 1000
-    );
+    const thresholdDate = new Date(now.getTime() - DEACTIVATED_THRESHOLD_DAYS * DAY_IN_MS);
 
     // Obtener usuarios deactivated que han sido deactivados por 180+ días
     const pendingDeletionUsers = await prisma.user.findMany({
@@ -153,13 +163,11 @@ export const evaluateDeactivatedUsers = async (): Promise<InactivityEvaluationRe
         status: 'deactivated',
         deletedAt: null,
         deactivatedAt: {
-          lt: thresholdDate,
+          lte: thresholdDate,
         },
       },
       select: {
         id: true,
-        username: true,
-        deactivatedAt: true,
       },
     });
 
@@ -168,14 +176,21 @@ export const evaluateDeactivatedUsers = async (): Promise<InactivityEvaluationRe
     // Cambiar estado a 'pending_deletion' para cada usuario
     for (const user of pendingDeletionUsers) {
       try {
-        const updated = await prisma.user.update({
-          where: { id: user.id },
+        const updated = await prisma.user.updateMany({
+          where: {
+            id: user.id,
+            status: 'deactivated',
+            deletedAt: null,
+            deactivatedAt: {
+              lte: thresholdDate,
+            },
+          },
           data: {
             status: 'pending_deletion',
           },
         });
 
-        if (updated) {
+        if (updated.count > 0) {
           result.usersPendingDeletion++;
         }
       } catch (error) {

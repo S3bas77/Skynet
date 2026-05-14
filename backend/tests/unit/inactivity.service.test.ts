@@ -1,236 +1,192 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  calculateDaysSince,
-  evaluateInactiveActiveUsers,
-  evaluateDeactivatedUsers,
-  evaluateUserInactivity,
-  INACTIVE_THRESHOLD_DAYS,
-  DEACTIVATED_THRESHOLD_DAYS,
-} from '../../src/services/inactivity.service';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-const { findManyMock: findManyMockActive, updateMock: updateMockActive } = vi.hoisted(() => ({
-  findManyMock: vi.fn(),
-  updateMock: vi.fn(),
+const prismaMock = {
+  user: {
+    findMany: jest.fn(),
+    updateMany: jest.fn(),
+  },
+};
+
+jest.mock('../../src/config/database', () => ({
+  __esModule: true,
+  default: prismaMock,
 }));
 
-const { findManyMock: findManyMockDeactivated, updateMock: updateMockDeactivated } = vi.hoisted(
-  () => ({
-    findManyMock: vi.fn(),
-    updateMock: vi.fn(),
-  })
-);
+import {
+  DEACTIVATED_THRESHOLD_DAYS,
+  INACTIVE_THRESHOLD_DAYS,
+  calculateDaysSince,
+  evaluateDeactivatedUsers,
+  evaluateInactiveActiveUsers,
+  evaluateUserInactivity,
+} from '../../src/services/inactivity.service';
 
-vi.mock('../../src/config/database', () => {
-  let activeUserFindManyCount = 0;
-  let deactivatedUserFindManyCount = 0;
+describe('inactivity.service (unit)', () => {
+  const findManyMock = prismaMock.user.findMany as any;
+  const updateManyMock = prismaMock.user.updateMany as any;
 
-  return {
-    default: {
-      user: {
-        findMany: vi.fn(async () => {
-          // Alterna entre los dos mocks
-          if (activeUserFindManyCount === deactivatedUserFindManyCount) {
-            activeUserFindManyCount++;
-            return findManyMockActive();
-          } else {
-            deactivatedUserFindManyCount++;
-            return findManyMockDeactivated();
-          }
-        }),
-        update: vi.fn(async ({ where, data }) => {
-          if (data.status === 'deactivated') {
-            return updateMockActive({ where, data });
-          } else if (data.status === 'pending_deletion') {
-            return updateMockDeactivated({ where, data });
-          }
-        }),
-      },
-    },
-  };
-});
-
-describe('Inactivity Service Unit Tests', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    jest.clearAllMocks();
+    jest.useFakeTimers().setSystemTime(new Date('2026-05-14T12:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   describe('calculateDaysSince', () => {
     it('calcula correctamente los días entre dos fechas', () => {
-      const now = new Date('2026-05-14');
-      const pastDate = new Date('2026-05-10');
+      const now = new Date('2026-05-14T00:00:00.000Z');
+      const pastDate = new Date('2026-05-10T00:00:00.000Z');
 
-      const days = calculateDaysSince(pastDate, now);
-
-      expect(days).toBe(4);
+      expect(calculateDaysSince(pastDate, now)).toBe(4);
     });
 
     it('retorna 0 si las fechas son iguales', () => {
-      const now = new Date('2026-05-14');
-      const days = calculateDaysSince(now, now);
+      const now = new Date('2026-05-14T00:00:00.000Z');
 
-      expect(days).toBe(0);
-    });
-
-    it('calcula correctamente 90 días', () => {
-      const now = new Date('2026-05-14');
-      const pastDate = new Date('2026-02-14');
-
-      const days = calculateDaysSince(pastDate, now);
-
-      expect(days).toBe(90);
-    });
-
-    it('calcula correctamente 180 días', () => {
-      const now = new Date('2026-05-14');
-      const pastDate = new Date('2025-11-15');
-
-      const days = calculateDaysSince(pastDate, now);
-
-      expect(days).toBe(181);
+      expect(calculateDaysSince(now, now)).toBe(0);
     });
 
     it('retorna Infinity si la fecha es null o undefined', () => {
-      const now = new Date('2026-05-14');
+      const now = new Date('2026-05-14T00:00:00.000Z');
 
-      // @ts-ignore para propósitos de test
-      const days = calculateDaysSince(null, now);
-
-      expect(days).toBe(Infinity);
-    });
-
-    it('retorna Infinity si la fecha es undefined', () => {
-      const now = new Date('2026-05-14');
-
-      // @ts-ignore para propósitos de test
-      const days = calculateDaysSince(undefined, now);
-
-      expect(days).toBe(Infinity);
+      expect(calculateDaysSince(null as unknown as Date, now)).toBe(Infinity);
+      expect(calculateDaysSince(undefined as unknown as Date, now)).toBe(Infinity);
     });
   });
 
   describe('evaluateInactiveActiveUsers', () => {
-    it('devuelve 0 usuarios deactivados si no hay usuarios inactivos', async () => {
-      findManyMockActive.mockResolvedValue([]);
+    it('deactiva usuarios exactamente en el umbral de 90 días', async () => {
+      findManyMock.mockResolvedValue([{ id: 'user-1' }]);
+      updateManyMock.mockResolvedValue({ count: 1 });
 
       const result = await evaluateInactiveActiveUsers();
 
-      expect(result.usersDeactivated).toBe(0);
-      expect(result.totalUsersEvaluated).toBe(0);
+      expect(result.totalUsersEvaluated).toBe(1);
+      expect(result.usersDeactivated).toBe(1);
+      expect(findManyMock).toHaveBeenCalledWith({
+        where: {
+          status: 'active',
+          deletedAt: null,
+          OR: [
+            {
+              lastActivityAt: {
+                lte: new Date('2026-02-13T12:00:00.000Z'),
+              },
+            },
+            {
+              lastActivityAt: null,
+              createdAt: {
+                lte: new Date('2026-02-13T12:00:00.000Z'),
+              },
+            },
+          ],
+        },
+        select: {
+          id: true,
+        },
+      });
+      expect(updateManyMock).toHaveBeenCalledWith({
+        where: {
+          id: 'user-1',
+          status: 'active',
+          deletedAt: null,
+          OR: [
+            {
+              lastActivityAt: {
+                lte: new Date('2026-02-13T12:00:00.000Z'),
+              },
+            },
+            {
+              lastActivityAt: null,
+              createdAt: {
+                lte: new Date('2026-02-13T12:00:00.000Z'),
+              },
+            },
+          ],
+        },
+        data: {
+          status: 'deactivated',
+          deactivatedAt: new Date('2026-05-14T12:00:00.000Z'),
+        },
+      });
     });
 
-    it('devuelve el conteo correcto de usuarios evaluados y deactivados', async () => {
-      const mockUsers = [
-        {
-          id: 'user-1',
-          username: 'usuario1',
-          lastActivityAt: new Date('2025-10-14'),
-          createdAt: new Date('2025-10-14'),
-        },
-        {
-          id: 'user-2',
-          username: 'usuario2',
-          lastActivityAt: new Date('2025-10-15'),
-          createdAt: new Date('2025-10-15'),
-        },
-      ];
-
-      findManyMockActive.mockResolvedValue(mockUsers);
-      updateMockActive.mockImplementation(async ({ where, data }) => ({
-        id: where.id,
-        status: data.status,
-        deactivatedAt: data.deactivatedAt,
-      }));
-
-      const result = await evaluateInactiveActiveUsers();
-
-      expect(result.totalUsersEvaluated).toBe(2);
-      expect(result.usersDeactivated).toBe(2);
-      expect(result.errors).toHaveLength(0);
-    });
-
-    it('maneja errores individuales sin fallar toda la evaluación', async () => {
-      const mockUsers = [
-        {
-          id: 'user-1',
-          username: 'usuario1',
-          lastActivityAt: new Date('2025-10-14'),
-          createdAt: new Date('2025-10-14'),
-        },
-      ];
-
-      findManyMockActive.mockResolvedValue(mockUsers);
-      updateMockActive.mockRejectedValueOnce(new Error('Database error'));
+    it('no cuenta usuarios si updateMany no actualiza por cambio concurrente', async () => {
+      findManyMock.mockResolvedValue([{ id: 'user-1' }]);
+      updateManyMock.mockResolvedValue({ count: 0 });
 
       const result = await evaluateInactiveActiveUsers();
 
       expect(result.totalUsersEvaluated).toBe(1);
       expect(result.usersDeactivated).toBe(0);
+      expect(result.errors).toEqual([]);
+    });
+
+    it('maneja errores individuales sin fallar toda la evaluación', async () => {
+      findManyMock.mockResolvedValue([{ id: 'user-1' }, { id: 'user-2' }]);
+      updateManyMock
+        .mockRejectedValueOnce(new Error('Database error'))
+        .mockResolvedValueOnce({ count: 1 });
+
+      const result = await evaluateInactiveActiveUsers();
+
+      expect(result.totalUsersEvaluated).toBe(2);
+      expect(result.usersDeactivated).toBe(1);
       expect(result.errors).toHaveLength(1);
-      expect(result.errors?.[0].error).toContain('Database error');
+      expect(result.errors?.[0]).toMatchObject({
+        userId: 'user-1',
+        error: 'Database error',
+      });
     });
   });
 
   describe('evaluateDeactivatedUsers', () => {
-    it('devuelve 0 usuarios pendiente_eliminar si no hay usuarios deactivados por 180+ días', async () => {
-      findManyMockDeactivated.mockResolvedValue([]);
-
-      const result = await evaluateDeactivatedUsers();
-
-      expect(result.usersPendingDeletion).toBe(0);
-      expect(result.totalUsersEvaluated).toBe(0);
-    });
-
-    it('devuelve el conteo correcto de usuarios evaluados y cambiados a pending_deletion', async () => {
-      const mockUsers = [
-        {
-          id: 'user-1',
-          username: 'usuario1',
-          deactivatedAt: new Date('2025-11-14'),
-        },
-      ];
-
-      findManyMockDeactivated.mockResolvedValue(mockUsers);
-      updateMockDeactivated.mockImplementation(async ({ where, data }) => ({
-        id: where.id,
-        status: data.status,
-      }));
+    it('mueve usuarios exactamente en el umbral de 180 días a pending_deletion', async () => {
+      findManyMock.mockResolvedValue([{ id: 'user-9' }]);
+      updateManyMock.mockResolvedValue({ count: 1 });
 
       const result = await evaluateDeactivatedUsers();
 
       expect(result.totalUsersEvaluated).toBe(1);
       expect(result.usersPendingDeletion).toBe(1);
-      expect(result.errors).toHaveLength(0);
+      expect(findManyMock).toHaveBeenCalledWith({
+        where: {
+          status: 'deactivated',
+          deletedAt: null,
+          deactivatedAt: {
+            lte: new Date('2025-11-15T12:00:00.000Z'),
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
+      expect(updateManyMock).toHaveBeenCalledWith({
+        where: {
+          id: 'user-9',
+          status: 'deactivated',
+          deletedAt: null,
+          deactivatedAt: {
+            lte: new Date('2025-11-15T12:00:00.000Z'),
+          },
+        },
+        data: {
+          status: 'pending_deletion',
+        },
+      });
     });
   });
 
   describe('evaluateUserInactivity', () => {
     it('ejecuta ambas evaluaciones y retorna resultados combinados', async () => {
-      findManyMockActive.mockResolvedValue([
-        {
-          id: 'user-1',
-          username: 'usuario1',
-          lastActivityAt: new Date('2025-10-14'),
-          createdAt: new Date('2025-10-14'),
-        },
-      ]);
-
-      findManyMockDeactivated.mockResolvedValue([
-        {
-          id: 'user-2',
-          username: 'usuario2',
-          deactivatedAt: new Date('2025-11-14'),
-        },
-      ]);
-
-      updateMockActive.mockImplementation(async ({ where, data }) => ({
-        id: where.id,
-        status: data.status,
-      }));
-
-      updateMockDeactivated.mockImplementation(async ({ where, data }) => ({
-        id: where.id,
-        status: data.status,
-      }));
+      findManyMock
+        .mockResolvedValueOnce([{ id: 'active-user' }])
+        .mockResolvedValueOnce([{ id: 'deactivated-user' }]);
+      updateManyMock
+        .mockResolvedValueOnce({ count: 1 })
+        .mockResolvedValueOnce({ count: 1 });
 
       const result = await evaluateUserInactivity();
 
@@ -240,11 +196,8 @@ describe('Inactivity Service Unit Tests', () => {
   });
 
   describe('constantes de inactividad', () => {
-    it('INACTIVE_THRESHOLD_DAYS es 90', () => {
+    it('mantiene las constantes de negocio esperadas', () => {
       expect(INACTIVE_THRESHOLD_DAYS).toBe(90);
-    });
-
-    it('DEACTIVATED_THRESHOLD_DAYS es 180', () => {
       expect(DEACTIVATED_THRESHOLD_DAYS).toBe(180);
     });
   });
