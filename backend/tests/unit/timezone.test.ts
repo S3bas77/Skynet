@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { formatLocal, toLocal, toUTC } from '../../src/utils/timezone';
+import { formatLocal, toLocal, toUTC, getCurrentTime, toLaPazTime, formatTimestamp } from '../../src/utils/timezone';
 
 const DATE_ISO_UTC = '2025-12-31T23:00:00Z';
 const DATE_TIMESTAMP = Date.UTC(2025, 11, 31, 23, 0, 0);
@@ -16,6 +16,14 @@ describe('timezone utils', () => {
 
   it('should format local date with a consistent pattern', () => {
     expect(formatLocal(DATE_ISO_UTC, 'dd/MM/yyyy HH:mm')).toBe('31/12/2025 19:00');
+  });
+
+  it('wrapper functions should behave like originals', () => {
+    expect(toLaPazTime(DATE_ISO_UTC)).toBe(toLocal(DATE_ISO_UTC));
+    expect(formatTimestamp(DATE_ISO_UTC, 'dd/MM/yyyy HH:mm')).toBe(formatLocal(DATE_ISO_UTC, 'dd/MM/yyyy HH:mm'));
+    const nowStr = getCurrentTime();
+    expect(typeof nowStr).toBe('string');
+    expect(nowStr.length).toBeGreaterThan(0);
   });
 
   it('should accept a Date object as input', () => {

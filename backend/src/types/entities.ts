@@ -22,6 +22,10 @@ export type User = {
   createdAt: string;
   updatedAt: string;
   lastActivityAt?: string | null;
+  // Local (America/La_Paz) formatted timestamps for presentation
+  createdAtLocal?: string;
+  updatedAtLocal?: string;
+  lastActivityAtLocal?: string | null;
 };
 
 export type Group = {
@@ -30,6 +34,8 @@ export type Group = {
   description?: string | null;
   createdAt: string;
   updatedAt: string;
+  createdAtLocal?: string;
+  updatedAtLocal?: string;
   memberCount?: number;
 };
 
@@ -39,6 +45,7 @@ export type GroupMembership = {
   userId: string;
   role?: string | null;
   createdAt: string;
+  createdAtLocal?: string;
 };
 
 export type AuditLog = {
@@ -49,6 +56,7 @@ export type AuditLog = {
   targetId?: string | null;
   payload?: Record<string, unknown> | null;
   createdAt: string;
+  createdAtLocal?: string;
 };
 
 export type ServerSnapshot = {
