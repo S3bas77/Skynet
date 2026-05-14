@@ -4,6 +4,7 @@ import LoginPage from '../pages/LoginPage';
 import Dashboard from '../pages/Dashboard';
 import UserFormPage from '../pages/users/UserFormPage';
 import ForceChangePasswordPage from '../pages/auth/ForceChangePasswordPage';
+import { UsersListPage } from '../pages/users/UsersListPage';
 
 export const AppRoutes = () => {
   return (
@@ -20,6 +21,14 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/users"
+        element={
+          <ProtectedRoute>
+            <UsersListPage />
           </ProtectedRoute>
         }
       />
@@ -41,7 +50,6 @@ export const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
-
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
