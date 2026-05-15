@@ -63,11 +63,13 @@ export default function UserDetailPage() {
 
     try {
       setActionLoading(true);
+
       if (isBlocked) {
         await unblockUser(id);
       } else {
         await blockUser(id);
       }
+
       await loadUser();
     } catch {
       setError('No se pudo actualizar el estado del usuario.');
@@ -79,7 +81,10 @@ export default function UserDetailPage() {
   const handleDelete = async () => {
     if (!user || !id) return;
 
-    const confirmed = window.confirm(`¿Eliminar al usuario ${user.name}? Esta acción marcará la cuenta para eliminación.`);
+    const confirmed = window.confirm(
+      `¿Eliminar al usuario ${user.name}? Esta acción marcará la cuenta para eliminación.`
+    );
+
     if (!confirmed) return;
 
     try {
@@ -120,16 +125,23 @@ export default function UserDetailPage() {
             <p className="text-slate-600">Cargando detalle del usuario...</p>
           </Card>
         ) : error ? (
-          <div className="rounded-3xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}</div>
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+            {error}
+          </div>
         ) : (
           <div className="space-y-6">
             <Card padding="lg" className="border-slate-200">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="text-sm font-medium uppercase tracking-[0.24em] text-indigo-600">Perfil</p>
+                  <p className="text-sm font-medium uppercase tracking-[0.24em] text-indigo-600">
+                    Perfil
+                  </p>
                   <h1 className="mt-2 text-2xl font-semibold text-slate-900">{user?.name}</h1>
-                  <p className="mt-1 text-sm text-slate-500">Cuenta de usuario administrada dentro de SkyNet.</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Cuenta de usuario administrada dentro de SkyNet.
+                  </p>
                 </div>
+
                 <div className="flex flex-wrap items-center gap-3">
                   <UserStatusBadge status={user?.status ?? 'active'} />
                   <span className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -144,7 +156,9 @@ export default function UserDetailPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {infoRows.map((row) => (
                     <div key={row.label} className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="text-xs uppercase tracking-[0.24em] text-slate-500">{row.label}</p>
+                      <p className="text-xs uppercase tracking-[0.24em] text-slate-500">
+                        {row.label}
+                      </p>
                       <p className="mt-2 text-sm font-medium text-slate-900">{row.value}</p>
                     </div>
                   ))}
@@ -153,7 +167,8 @@ export default function UserDetailPage() {
                 <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-5">
                   <p className="text-sm font-semibold text-slate-900">Notas</p>
                   <p className="mt-2 text-sm text-slate-600">
-                    Esta pantalla muestra estado, roles y datos administrativos clave. Utiliza los botones de acción para administrar el usuario.
+                    Esta pantalla muestra estado, roles y datos administrativos clave. Utiliza los
+                    botones de acción para administrar el usuario.
                   </p>
                 </div>
               </Card>
@@ -162,12 +177,30 @@ export default function UserDetailPage() {
                 <div className="space-y-4">
                   <div>
                     <p className="text-sm font-semibold text-slate-900">Acciones</p>
-                    <p className="text-sm text-slate-500">Acciones rápidas para administrar este usuario.</p>
+                    <p className="text-sm text-slate-500">
+                      Acciones rápidas para administrar este usuario.
+                    </p>
                   </div>
+
                   <div className="space-y-3">
-                    <Button variant="secondary" size="sm" fullWidth onClick={() => navigate(`/users/${id}/edit`)}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => navigate(`/users/${id}/edit`)}
+                    >
                       Editar usuario
                     </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => navigate('/force-change-password')}
+                    >
+                      Cambiar contraseña
+                    </Button>
+
                     <Button
                       variant={isBlocked ? 'secondary' : 'ghost'}
                       size="sm"
@@ -177,7 +210,14 @@ export default function UserDetailPage() {
                     >
                       {isBlocked ? 'Desbloquear usuario' : 'Bloquear usuario'}
                     </Button>
-                    <Button variant="danger" size="sm" fullWidth onClick={handleDelete} disabled={actionLoading}>
+
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      fullWidth
+                      onClick={handleDelete}
+                      disabled={actionLoading}
+                    >
                       Eliminar usuario
                     </Button>
                   </div>
@@ -189,8 +229,11 @@ export default function UserDetailPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Actividad reciente</p>
-                  <p className="text-sm text-slate-500">Últimas acciones relacionadas a este usuario.</p>
+                  <p className="text-sm text-slate-500">
+                    Últimas acciones relacionadas a este usuario.
+                  </p>
                 </div>
+
                 <Button variant="ghost" size="sm" onClick={loadUser}>
                   Refrescar
                 </Button>
