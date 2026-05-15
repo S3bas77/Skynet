@@ -67,19 +67,19 @@ export const auditMiddleware = (req: Request, res: Response, next: NextFunction)
 
           if (req.method === 'PUT' || (req.method === 'POST' && /\/reset-password$/.test(path))) {
             actionType = actionType || 'UPDATE';
-            targetId = req.params.id ?? null;
+            targetId = (req.params.id as string) ?? null;
           }
 
           if (req.method === 'DELETE') {
             actionType = actionType || 'DELETE';
-            targetId = req.params.id ?? null;
+            targetId = (req.params.id as string) ?? null;
           }
 
           // Status changes endpoints
           if (/\/block$/.test(path) || /\/unblock$/.test(path) || /\/reactivate$/.test(path)) {
             actionType = 'UPDATE';
             targetType = 'user';
-            targetId = req.params.id ?? null;
+            targetId = (req.params.id as string) ?? null;
           }
         }
 
@@ -89,7 +89,7 @@ export const auditMiddleware = (req: Request, res: Response, next: NextFunction)
           if (req.method === 'POST') actionType = actionType || 'CREATE';
           if (req.method === 'PUT' || req.method === 'PATCH') actionType = actionType || 'UPDATE';
           if (req.method === 'DELETE') actionType = actionType || 'DELETE';
-          targetId = req.params.id ?? null;
+          targetId = (req.params.id as string) ?? null;
         }
 
         // Role or status change hints from payload
