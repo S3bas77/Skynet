@@ -8,8 +8,7 @@ const router = Router();
 
 router.use('/auth', auth);
 router.use('/user', user);
-router.use('/audit', audit);
+router.use('/audit-logs', audit);
 router.use('/dashboard', dashboard);
-
 
 export default router;
