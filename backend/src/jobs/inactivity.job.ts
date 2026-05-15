@@ -1,48 +1,109 @@
 import prisma from '../config/database';
 import { logAction } from '../services/audit.service';
+import { toUTC, formatTimestamp, getCurrentTime } from '../utils/timezone';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const DEFAULT_BATCH_SIZE = 1000;
+
+type InactivityResult = {
+  processed: number;
+  deactivated: number;
+  pendingDeletion: number;
+  errors: number;
+  durationMs: number;
+  startedAt: string;
+  finishedAt: string;
+};
 
 /**
- * Runs the inactivity job:
+ * Runs the inactivity job with batching, timezone integration and metrics.
  * - Deactivates users with no activity for 90+ days (status: active -> deactivated)
  * - Marks users pending deletion after 180+ days since deactivation (deactivated -> pending_deletion)
  */
-export async function runInactivityJob(): Promise<{ deactivated: number; pendingDeletion: number }> {
-  const now = new Date();
-  const deactivateBefore = new Date(now.getTime() - 90 * MS_PER_DAY);
-  const pendingDeletionBefore = new Date(now.getTime() - 180 * MS_PER_DAY);
+export async function runInactivityJob(batchSize = DEFAULT_BATCH_SIZE): Promise<InactivityResult> {
+  const started = Date.now();
+  const startedAt = formatTimestamp(getCurrentTime());
+
+  let processed = 0;
+  let deactivated = 0;
+  let pendingDeletion = 0;
+  let errors = 0;
+
+  // compute cutoffs using UTC Date objects (relative arithmetic), but prefer timezone utils for timestamps/logs
+  const nowTs = Date.now();
+  const deactivateBefore = new Date(nowTs - 90 * MS_PER_DAY);
+  const pendingDeletionBefore = new Date(nowTs - 180 * MS_PER_DAY);
+
+  // helper to process batches for a given finder function
+  const processBatches = async (
+    findParamsBase: any,
+    buildOpsForUser: (u: { id: string; status?: string }) => Array<Promise<unknown>>
+  ) => {
+    let lastId: string | null = null;
+    while (true) {
+      const where = { ...findParamsBase };
+      const findParams: any = {
+        where,
+        select: { id: true, status: true },
+        orderBy: { id: 'asc' as const },
+        take: batchSize,
+      };
+      if (lastId) {
+        findParams.cursor = { id: lastId };
+        findParams.skip = 1;
+      }
+
+      const batch = await prisma.user.findMany(findParams);
+      if (!batch || batch.length === 0) break;
+
+      const ops: Promise<unknown>[] = [];
+      for (const u of batch) {
+        processed += 1;
+        try {
+          ops.push(...buildOpsForUser(u));
+        } catch (e) {
+          errors += 1;
+          console.error('Failed preparing ops for user', u.id, e);
+        }
+        lastId = u.id;
+      }
+
+      if (ops.length > 0) {
+        try {
+          await prisma.$transaction(ops as any[]);
+        } catch (e) {
+          errors += 1;
+          console.error('Transaction failed for inactivity batch:', e);
+            try {
+            await logAction({ actionType: 'UPDATE', targetType: 'Job', targetId: 'inactivity', details: { error: String(e) } });
+          } catch (le) {
+            // best effort
+          }
+        }
+      }
+
+      if (batch.length < batchSize) break; // finished
+    }
+  };
 
   try {
-    // Find candidates to deactivate
-    const toDeactivate = await prisma.user.findMany({
-      where: {
-        status: 'active',
-        lastActivityAt: { lte: deactivateBefore },
-        deletedAt: null,
-      },
-      select: { id: true, status: true },
-    });
+    // Deactivate: status 'active' with fallback lastActivityAt || createdAt
+    const deactivateWhere = {
+      status: 'active',
+      deletedAt: null,
+      OR: [
+        { lastActivityAt: { lte: deactivateBefore } },
+        {
+          AND: [{ lastActivityAt: null }, { createdAt: { lte: deactivateBefore } }],
+        },
+      ],
+    };
 
-    // Find candidates to mark pending deletion (already deactivated)
-    const toPending = await prisma.user.findMany({
-      where: {
-        status: 'deactivated',
-        deactivatedAt: { lte: pendingDeletionBefore },
-        deletedAt: null,
-      },
-      select: { id: true, status: true },
-    });
-
-    const ops: Promise<unknown>[] = [];
-
-    const nowIso = now;
-
-    for (const u of toDeactivate) {
-      ops.push(
-        prisma.user.update({ where: { id: u.id }, data: { status: 'deactivated', deactivatedAt: nowIso } })
-      );
-      ops.push(
+    await processBatches(deactivateWhere, (u) => {
+      deactivated += 1;
+      const nowIso = toUTC(getCurrentTime());
+      return [
+        prisma.user.update({ where: { id: u.id }, data: { status: 'deactivated', deactivatedAt: nowIso } }),
         prisma.auditLog.create({
           data: {
             actorUserId: null,
@@ -55,15 +116,27 @@ export async function runInactivityJob(): Promise<{ deactivated: number; pending
               newStatus: 'deactivated',
             },
           },
-        })
-      );
-    }
+        }),
+      ];
+    });
 
-    for (const u of toPending) {
-      ops.push(
-        prisma.user.update({ where: { id: u.id }, data: { status: 'pending_deletion', deletedAt: nowIso } })
-      );
-      ops.push(
+    // Pending deletion: status 'deactivated' with fallback deactivatedAt || createdAt
+    const pendingWhere = {
+      status: 'deactivated',
+      deletedAt: null,
+      OR: [
+        { deactivatedAt: { lte: pendingDeletionBefore } },
+        {
+          AND: [{ deactivatedAt: null }, { createdAt: { lte: pendingDeletionBefore } }],
+        },
+      ],
+    };
+
+    await processBatches(pendingWhere, (u) => {
+      pendingDeletion += 1;
+      const nowIso = toUTC(getCurrentTime());
+      return [
+        prisma.user.update({ where: { id: u.id }, data: { status: 'pending_deletion', deletedAt: nowIso } }),
         prisma.auditLog.create({
           data: {
             actorUserId: null,
@@ -76,25 +149,32 @@ export async function runInactivityJob(): Promise<{ deactivated: number; pending
               newStatus: 'pending_deletion',
             },
           },
-        })
-      );
-    }
-
-    if (ops.length > 0) {
-      // Execute all ops in a single transaction to keep audit in sync with updates.
-      await prisma.$transaction(ops as any[]);
-    }
-
-    return { deactivated: toDeactivate.length, pendingDeletion: toPending.length };
+        }),
+      ];
+    });
   } catch (err) {
+    errors += 1;
     console.error('Inactivity job failed:', err);
     try {
-      await logAction({ actorUserId: null, actionType: 'UPDATE', targetType: 'Job', targetId: 'inactivity', details: { error: String(err) } });
+      await logAction({ actionType: 'UPDATE', targetType: 'Job', targetId: 'inactivity', details: { error: String(err) } });
     } catch (e) {
       // best effort
     }
-    return { deactivated: 0, pendingDeletion: 0 };
   }
+
+  const finished = Date.now();
+  const finishedAt = formatTimestamp(getCurrentTime());
+  const durationMs = finished - started;
+
+  return {
+    processed,
+    deactivated,
+    pendingDeletion,
+    errors,
+    durationMs,
+    startedAt,
+    finishedAt,
+  };
 }
 
 /**
