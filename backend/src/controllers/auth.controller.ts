@@ -20,14 +20,13 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
 
     const result = await authService.login({ email, password });
 
-    // Formatear respuesta exacta según especificación
     const response = {
       token: result.token,
       user: result.user,
       expiresIn: 28800,
     };
 
-    return res.status(200).json(response);
+    return success(res, response, 'Inicio de sesión exitoso', 200);
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     return respondError(res, err as Error);
