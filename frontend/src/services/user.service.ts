@@ -1,5 +1,5 @@
 import apiClient from './apiClient';
-import type { User, UserFormValues } from '../types/user';
+import type { User, UserFormValues, UserRole, UserStatus } from '../types/user';
 
 type BackendUser = {
   id: string;
@@ -9,6 +9,25 @@ type BackendUser = {
   email: string;
   role: UserFormValues['role'];
   status: UserFormValues['status'];
+  group?: string | null;
+};
+
+export type GetUsersParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: UserRole | '';
+  status?: UserStatus | '';
+};
+
+export type UserListResult = {
+  users: User[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 };
 
 const mapBackendUserToUser = (user: BackendUser): User => {
@@ -18,6 +37,7 @@ const mapBackendUserToUser = (user: BackendUser): User => {
     email: user.email,
     role: user.role,
     status: user.status,
+    group: user.group ?? null,
   };
 };
 
@@ -30,6 +50,31 @@ export const getUserById = async (id: string): Promise<User> => {
   const user = response.data.data ?? response.data;
 
   return mapBackendUserToUser(user);
+};
+
+export const getUsers = async (params: GetUsersParams = {}): Promise<UserListResult> => {
+  const response = await apiClient.get('/user', {
+    params: {
+      page: params.page ?? 1,
+      limit: params.limit ?? 10,
+      search: params.search || undefined,
+      role: params.role || undefined,
+      status: params.status || undefined,
+    },
+  });
+
+  const users = response.data.data.users ?? [];
+  const pagination = response.data.data.pagination ?? {
+    page: params.page ?? 1,
+    limit: params.limit ?? 10,
+    total: users.length,
+    totalPages: 1,
+  };
+
+  return {
+    users: users.map(mapBackendUserToUser),
+    pagination,
+  };
 };
 
 export const createUser = async (payload: UserFormValues): Promise<User> => {
@@ -60,5 +105,23 @@ export const updateUser = async (
 
   const user = response.data.data ?? response.data;
 
+  return mapBackendUserToUser(user);
+};
+
+export const deleteUser = async (id: string): Promise<User> => {
+  const response = await apiClient.delete(`/user/${id}`);
+  const user = response.data.data ?? response.data;
+  return mapBackendUserToUser(user);
+};
+
+export const blockUser = async (id: string): Promise<User> => {
+  const response = await apiClient.post(`/user/${id}/block`);
+  const user = response.data.data ?? response.data;
+  return mapBackendUserToUser(user);
+};
+
+export const unblockUser = async (id: string): Promise<User> => {
+  const response = await apiClient.post(`/user/${id}/unblock`);
+  const user = response.data.data ?? response.data;
   return mapBackendUserToUser(user);
 };

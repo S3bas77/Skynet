@@ -15,9 +15,9 @@ interface CardProps {
 
 const paddingStyles: Record<CardPadding, string> = {
   none: "",
-  sm: "p-4",
-  md: "p-6",
-  lg: "p-8",
+  sm: "p-3",
+  md: "p-5",
+  lg: "p-6",
 };
 
 export const Card: React.FC<CardProps> = ({
@@ -34,7 +34,7 @@ export const Card: React.FC<CardProps> = ({
       className={[
         "bg-white",
         rounded ? "rounded-xl" : "",
-        border ? "border border-gray-200" : "",
+        border ? "border border-slate-200" : "",
         shadow ? "shadow-sm" : "",
         paddingStyles[padding],
         className,
@@ -46,7 +46,6 @@ export const Card: React.FC<CardProps> = ({
     </Tag>
   );
 };
-
 // ── Convenience sub-components ──────────────────────────────────────────────
 
 interface CardHeaderProps {
@@ -64,8 +63,8 @@ export const CardHeader: React.FC<CardHeaderProps> = ({
 }) => (
   <div className={`flex items-start justify-between gap-4 mb-4 ${className}`}>
     <div>
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      {subtitle && <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>}
+      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+      {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
@@ -81,7 +80,7 @@ export const CardFooter: React.FC<CardFooterProps> = ({
   className = "",
 }) => (
   <div
-    className={`mt-4 pt-4 border-t border-gray-100 flex items-center justify-end gap-3 ${className}`}
+    className={`mt-4 pt-4 border-t border-slate-100 flex items-center justify-end gap-3 ${className}`}
   >
     {children}
   </div>
