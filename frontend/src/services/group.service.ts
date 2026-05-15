@@ -29,7 +29,7 @@ export interface AddMemberDto {
   userId: string;
 }
 
-const GROUPS_ENDPOINT = '/groups';
+const GROUPS_ENDPOINT = '/group';
 
 const groupService = {
   async getGroups(): Promise<Group[]> {
