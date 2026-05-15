@@ -366,12 +366,14 @@ export class GroupService {
     groupId: string,
     userId: string,
     performedBy: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const membership = await this.prisma.groupMembership.findUnique({
       where: { groupId_userId: { groupId, userId } },
     });
 
-    if (!membership) return;
+    if (!membership) {
+      return false;
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await tx.groupMembership.delete({
@@ -388,6 +390,8 @@ export class GroupService {
         ),
       });
     });
+
+    return true;
   }
 
   /**
