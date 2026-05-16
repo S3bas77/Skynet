@@ -156,7 +156,7 @@ const GroupsPage: React.FC = () => {
                       <Button variant="secondary" size="sm" className="flex-1 min-w-[110px]" onClick={() => navigate(`/groups/${group.id}/edit`)}>
                         Editar
                       </Button>
-                      <Button variant="ghost" size="sm" className="flex-1 min-w-[110px]" onClick={() => navigate(`/groups/${group.id}/edit`)}>
+                      <Button variant="ghost" size="sm" className="flex-1 min-w-[110px]" onClick={() => navigate(`/groups/${group.id}`)}>
                         Ver
                       </Button>
                     </div>

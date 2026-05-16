@@ -87,6 +87,15 @@ const groupService = {
     }
   },
 
+  async deleteGroup(groupId: string): Promise<void> {
+    try {
+      await apiClient.delete(`${GROUPS_ENDPOINT}/${groupId}`);
+    } catch (error) {
+      console.error(`Error deleting group ${groupId}:`, error);
+      throw error;
+    }
+  },
+
   async addMember(
     groupId: string,
     payload: AddMemberDto
