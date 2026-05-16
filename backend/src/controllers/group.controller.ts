@@ -2,6 +2,13 @@ import { Request, Response } from 'express';
 import prisma from '../config/database';
 import { GroupService } from '../services/group.service';
 import { success, error as respondError } from '../utils/response';
+import {
+  validateGroupCreation,
+  validateGroupUpdate,
+  validateGroupDeletion,
+  validateAddMember,
+  validateRemoveMember,
+} from '../validators/group.validator';
 import type {
   CreateGroupDto,
   UpdateGroupDto,
@@ -42,23 +49,12 @@ export class GroupController {
       }
 
       const body = req.body as CreateGroupDto | undefined;
-      const name = body?.name;
-      const description = body?.description;
+      await validateGroupCreation(prisma, body ?? {});
 
-      if (!isNonEmptyString(name)) {
-        return respondError(res, 'El nombre del grupo es obligatorio y debe ser una cadena.', 400);
-      }
-      if (name.trim().length < 3 || name.trim().length > 100) {
-        return respondError(res, 'El nombre del grupo debe tener entre 3 y 100 caracteres.', 400);
-      }
-      if (description !== undefined && !isValidDescription(description)) {
-        return respondError(res, 'La descripción no puede superar los 500 caracteres.', 400);
-      }
+      const name = (body?.name as string).trim();
+      const description = body?.description as string | undefined;
 
-      const created = await groupService.createGroup(
-        { name: name.trim(), description: description ?? undefined },
-        req.user!.id,
-      );
+      const created = await groupService.createGroup({ name, description }, req.user!.id);
 
       return success(res, created, 'Grupo creado', 201);
     } catch (err) {
@@ -113,32 +109,13 @@ export class GroupController {
       if (!isNonEmptyString(groupId)) {
         return respondError(res, 'El identificador del grupo es obligatorio.', 400);
       }
-
       const body = req.body as Partial<UpdateGroupDto> | undefined;
-      const name = body?.name;
-      const description = body?.description;
+      await validateGroupUpdate(prisma, groupId, body ?? {});
 
-      if (name !== undefined) {
-        if (!isNonEmptyString(name)) {
-          return respondError(res, 'El nombre del grupo debe ser una cadena no vacía.', 400);
-        }
-        if (name.trim().length < 3 || name.trim().length > 100) {
-          return respondError(res, 'El nombre del grupo debe tener entre 3 y 100 caracteres.', 400);
-        }
-      }
+      const name = body?.name !== undefined ? (body.name as string).trim() : undefined;
+      const description = body?.description as string | undefined;
 
-      if (description !== undefined && !isValidDescription(description)) {
-        return respondError(res, 'La descripción no puede superar los 500 caracteres.', 400);
-      }
-
-      if (name === undefined && description === undefined) {
-        return respondError(res, 'Al menos un campo debe ser actualizado.', 400);
-      }
-
-      const updated = await groupService.updateGroup(
-        { groupId, name: name?.trim(), description },
-        req.user!.id,
-      );
+      const updated = await groupService.updateGroup({ groupId, name, description }, req.user!.id);
 
       return success(res, updated, 'Grupo actualizado');
     } catch (err) {
@@ -157,6 +134,7 @@ export class GroupController {
         return respondError(res, 'El identificador del grupo es obligatorio.', 400);
       }
 
+      await validateGroupDeletion(prisma, groupId);
       await groupService.deleteGroup(groupId, req.user!.id);
       return success(res, undefined, 'Grupo eliminado', 204);
     } catch (err) {
@@ -178,7 +156,6 @@ export class GroupController {
       const body = req.body as { userId?: unknown; role?: unknown } | undefined;
       const userId = body?.userId;
       const role = body?.role;
-
       if (!isNonEmptyString(userId)) {
         return respondError(res, 'El userId es obligatorio y debe ser una cadena.', 400);
       }
@@ -186,12 +163,9 @@ export class GroupController {
         return respondError(res, 'El rol debe ser una cadena válida de máximo 50 caracteres.', 400);
       }
 
-      const membership = await groupService.addMember(
-        groupId,
-        userId.trim(),
-        req.user!.id,
-        role?.trim(),
-      );
+      await validateAddMember(prisma, groupId, (userId as string).trim());
+
+      const membership = await groupService.addMember(groupId, (userId as string).trim(), req.user!.id, role?.trim());
 
       return success(res, membership, 'Miembro agregado', 201);
     } catch (err) {
@@ -214,6 +188,8 @@ export class GroupController {
       if (!isNonEmptyString(userId)) {
         return respondError(res, 'El identificador del usuario es obligatorio.', 400);
       }
+
+      await validateRemoveMember(prisma, groupId, userId);
 
       const removed = await groupService.removeMember(groupId, userId, req.user!.id);
 
