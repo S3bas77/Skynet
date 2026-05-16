@@ -19,8 +19,21 @@ interface AuthState {
 const token = localStorage.getItem('token');
 const user = localStorage.getItem('user');
 
+const parseStoredUser = (value: string | null) => {
+  if (!value || value === 'undefined') {
+    return null;
+  }
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
 const initialState: AuthState = {
-  user: user ? JSON.parse(user) : null,
+  user: parseStoredUser(user),
   token,
   isAuthenticated: !!token,
   loading: false,
