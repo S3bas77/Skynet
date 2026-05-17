@@ -9,18 +9,32 @@ export interface AuditLog {
   createdAt: string;
 }
 
-export interface AuditLogsResponse {
-  data: AuditLog[];
+interface RawAuditLog {
+  id: string;
+  actionType: string;
+  actorUserId?: string | null;
+  targetType?: string | null;
+  targetId?: string | null;
+  createdAt: string;
+}
+
+interface AuditLogsResponse {
+  data: RawAuditLog[];
   message?: string;
 }
 
 export const getAuditLogs = async (): Promise<AuditLog[]> => {
   try {
-    const response = await apiClient.get<AuditLogsResponse>(
-      '/audit/logs'
-    );
+    const response = await apiClient.get<AuditLogsResponse>('/audit-logs');
 
-    return response.data.data;
+    return response.data.data.map((raw) => ({
+      id: raw.id,
+      action: raw.actionType,
+      userId: raw.actorUserId ?? 'Desconocido',
+      entity: raw.targetType ?? 'Desconocido',
+      entityId: raw.targetId ?? '',
+      createdAt: raw.createdAt,
+    }));
   } catch (error) {
     console.error('Error obteniendo logs de auditoría:', error);
 

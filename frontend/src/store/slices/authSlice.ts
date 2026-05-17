@@ -17,15 +17,15 @@ interface AuthState {
 }
 
 const token = localStorage.getItem('token');
-const user = localStorage.getItem('user');
+const storedUser = localStorage.getItem('user');
 
-const parseStoredUser = (value: string | null) => {
+const parseStoredUser = (value: string | null): User | null => {
   if (!value || value === 'undefined') {
     return null;
   }
 
   try {
-    return JSON.parse(value);
+    return JSON.parse(value) as User;
   } catch {
     localStorage.removeItem('user');
     return null;
@@ -33,7 +33,7 @@ const parseStoredUser = (value: string | null) => {
 };
 
 const initialState: AuthState = {
-  user: parseStoredUser(user),
+  user: parseStoredUser(storedUser),
   token,
   isAuthenticated: !!token,
   loading: false,
@@ -54,6 +54,7 @@ const authSlice = createSlice({
     },
     logout: (state) => {
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
 
       state.user = null;
       state.token = null;

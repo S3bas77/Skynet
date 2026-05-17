@@ -1,17 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
 
 import AuditLogsPage from '../AuditLogsPage';
+import { store } from '../../../store/store';
 
 import * as auditService from '../../../services/audit.service';
 
-vi.mock('@/services/audit.service', () => ({
-  getAuditLogs: vi.fn(),
-}));
+const mockedGetAuditLogs = vi.spyOn(auditService, 'getAuditLogs');
 
-const mockedGetAuditLogs = vi.mocked(
-  auditService.getAuditLogs
-);
+const renderWithProviders = (ui: React.ReactElement) =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </Provider>
+  );
 
 describe('AuditLogsPage', () => {
   beforeEach(() => {
@@ -25,11 +29,11 @@ describe('AuditLogsPage', () => {
         })
     );
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     expect(
-      screen.getByText(/loading/i)
-    ).toBeInTheDocument();
+      screen.getByText(/cargando registros/i)
+    ).toBeTruthy();
   });
 
   it('renderiza logs obtenidos del servicio', async () => {
@@ -44,46 +48,41 @@ describe('AuditLogsPage', () => {
       },
     ]);
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText('USER_CREATED')
-      ).toBeInTheDocument();
-
-      expect(
-        screen.getByText('admin-1')
-      ).toBeInTheDocument();
+      expect(screen.getAllByText('USER_CREATED').length).toBeGreaterThan(0);
+      expect(screen.getByText('admin-1')).toBeTruthy();
     });
   });
 
   it('renderiza columnas esperadas', async () => {
     mockedGetAuditLogs.mockResolvedValue([]);
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     expect(
-      screen.getByText(/action/i)
-    ).toBeInTheDocument();
+      screen.getByRole('columnheader', { name: /acción/i })
+    ).toBeTruthy();
 
     expect(
-      screen.getByText(/user/i)
-    ).toBeInTheDocument();
+      screen.getByRole('columnheader', { name: /usuario/i })
+    ).toBeTruthy();
 
     expect(
-      screen.getByText(/entity/i)
-    ).toBeInTheDocument();
+      screen.getByRole('columnheader', { name: /entidad/i })
+    ).toBeTruthy();
   });
 
   it('renderiza estado vacío', async () => {
     mockedGetAuditLogs.mockResolvedValue([]);
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     await waitFor(() => {
       expect(
-        screen.getByText(/no logs found/i)
-      ).toBeInTheDocument();
+        screen.getAllByText(/no se encontraron logs/i).length
+      ).toBeGreaterThan(0);
     });
   });
 
@@ -94,12 +93,14 @@ describe('AuditLogsPage', () => {
       )
     );
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/no se pudieron obtener/i)
-      ).toBeInTheDocument();
+      expect(mockedGetAuditLogs).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/no se pudieron obtener/i).length).toBeGreaterThan(0);
     });
   });
 });

@@ -29,7 +29,7 @@ export interface AddMemberDto {
   userId: string;
 }
 
-const GROUPS_ENDPOINT = '/groups';
+const GROUPS_ENDPOINT = '/group';
 
 const groupService = {
   async getGroups(): Promise<Group[]> {
@@ -83,6 +83,15 @@ const groupService = {
       return response.data?.data || response.data;
     } catch (error) {
       console.error(`Error updating group ${groupId}:`, error);
+      throw error;
+    }
+  },
+
+  async deleteGroup(groupId: string): Promise<void> {
+    try {
+      await apiClient.delete(`${GROUPS_ENDPOINT}/${groupId}`);
+    } catch (error) {
+      console.error(`Error deleting group ${groupId}:`, error);
       throw error;
     }
   },

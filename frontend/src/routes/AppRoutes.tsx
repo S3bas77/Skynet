@@ -3,6 +3,8 @@ import { ProtectedRoute } from './ProtectedRoute';
 import LoginPage from '../pages/LoginPage';
 import Dashboard from '../pages/Dashboard';
 import GroupsPage from '../pages/groups/GroupsPage';
+import GroupFormPage from '../pages/groups/GroupFormPage';
+import GroupDetailPage from '../pages/groups/GroupDetailPage';
 import AuditLogsPage from '../pages/audit/AuditLogsPage';
 import UserFormPage from '../pages/users/UserFormPage';
 import UserDetailPage from '../pages/users/UserDetailPage';
@@ -68,6 +70,33 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <GroupsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/groups/create"
+        element={
+          <ProtectedRoute>
+            <GroupFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/groups/:id/edit"
+        element={
+          <ProtectedRoute>
+            <GroupFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/groups/:id"
+        element={
+          <ProtectedRoute>
+            <GroupDetailPage />
           </ProtectedRoute>
         }
       />
