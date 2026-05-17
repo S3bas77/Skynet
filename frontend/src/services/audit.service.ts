@@ -25,9 +25,11 @@ interface AuditLogsResponse {
 
 export const getAuditLogs = async (): Promise<AuditLog[]> => {
   try {
-    const response = await apiClient.get<AuditLogsResponse>('/audit-logs');
+    const response = await apiClient.get('/audit-logs');
 
-    return response.data.data.map((raw) => ({
+    const logs = response.data?.data?.data || [];
+
+    return logs.map((raw: RawAuditLog) => ({
       id: raw.id,
       action: raw.actionType,
       userId: raw.actorUserId ?? 'Desconocido',
