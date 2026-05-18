@@ -29,20 +29,25 @@ export interface GroupMembership {
 
 // ─── Tipo compuesto requerido por contrato ────────────────────────────────────
 
+
+export type GroupMemberUser = {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+};
+
 export type GroupMemberEntry = {
   userId: string;
   role?: string | null;
   createdAt: Date;
+  user: GroupMemberUser;
 };
 
 /**
- * Estructura de respuesta exacta requerida por el contrato de API.
- * getGroupById retorna este tipo, NO un objeto aplanado.
+ * Estructura de respuesta: el grupo se devuelve aplanado con `members` anidado.
  */
-export type GroupWithMembers = {
-  group: Group;
-  members: GroupMemberEntry[];
-};
+export type GroupWithMembers = Group & { members: GroupMemberEntry[] };
 
 // ─── DTOs de entrada ─────────────────────────────────────────────────────────
 
@@ -69,7 +74,7 @@ export interface GroupFilters {
 // ─── DTOs de respuesta ────────────────────────────────────────────────────────
 
 export interface PaginatedGroups {
-  items: Group[];
+  items: Array<Group & { members: GroupMemberEntry[] }>;
   total: number;
   page: number;
   perPage: number;

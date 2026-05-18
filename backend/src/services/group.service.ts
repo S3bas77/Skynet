@@ -151,10 +151,15 @@ export class GroupService {
       where: { id: groupId },
       include: {
         memberships: {
-          select: {
-            userId: true,
-            role: true,
-            createdAt: true,
+          include: {
+            user: {
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                status: true,
+              },
+            },
           },
         },
       },
@@ -170,12 +175,18 @@ export class GroupService {
       userId: m.userId,
       role: m.role,
       createdAt: m.createdAt,
+      user: {
+        id: m.user.id,
+        name: m.user.fullName,
+        email: m.user.email,
+        status: m.user.status,
+      },
     }));
 
     return {
-      group: groupData as Group,
+      ...(groupData as Group),
       members,
-    };
+    } as unknown as GroupWithMembers;
   }
 
   /**
@@ -195,11 +206,50 @@ export class GroupService {
       : {};
 
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.group.findMany({ where, skip, take: perPage, orderBy: { createdAt: 'desc' } }),
+      this.prisma.group.findMany({
+        where,
+        skip,
+        take: perPage,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          memberships: {
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  email: true,
+                  status: true,
+                },
+              },
+            },
+          },
+        },
+      }),
       this.prisma.group.count({ where }),
     ]);
 
-    return { items: items as Group[], total, page, perPage };
+    const formattedItems = (items as any[]).map((group) => ({
+      ...group,
+      members: (group.memberships || []).map((m: any) => ({
+        userId: m.userId,
+        role: m.role,
+        createdAt: m.createdAt,
+        user: {
+          id: m.user.id,
+          name: m.user.fullName,
+          email: m.user.email,
+          status: m.user.status,
+        },
+      })),
+    }));
+
+    return {
+      items: formattedItems,
+      total,
+      page,
+      perPage,
+    };
   }
 
   /**
@@ -405,14 +455,32 @@ export class GroupService {
     }
 
     const memberships = await this.prisma.groupMembership.findMany({
-      where: { groupId },
-      select: { userId: true, role: true, createdAt: true },
-    });
+  where: { groupId },
+  select: {
+    userId: true,
+    role: true,
+    createdAt: true,
+    user: {
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        status: true,
+      },
+    },
+  },
+});
 
     return memberships.map((m) => ({
       userId: m.userId,
       role: m.role,
       createdAt: m.createdAt,
+      user: {
+        id: m.user.id,
+        name: m.user.fullName,
+        email: m.user.email,
+        status: m.user.status,
+      },
     }));
   }
 }
