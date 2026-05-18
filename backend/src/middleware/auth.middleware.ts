@@ -74,7 +74,7 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
   }
 
   if (currentUser.mustChangePassword && !isPasswordChangeRequest(req.originalUrl || req.path)) {
-    sendError(res, 'Debe cambiar su contraseña antes de continuar', 403, {
+    error(res, 'Debe cambiar su contraseña antes de continuar', 403, {
       mustChangePassword: true,
       redirectTo: '/password-change',
     });
