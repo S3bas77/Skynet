@@ -1,9 +1,14 @@
 import apiClient from './apiClient';
 
 export interface GroupMember {
-  id: string;
-  name: string;
-  email: string;
+  userId: string;
+  role?: string;
+  createdAt?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
 }
 
 export interface Group {
@@ -29,60 +34,40 @@ export interface AddMemberDto {
   userId: string;
 }
 
+const GROUPS_ENDPOINT = '/groups';
 
-const GROUPS_ENDPOINT = '/group';
-// TODO: Reemplazar mock por integración real cuando exista /api/group
 const groupService = {
   async getGroups(): Promise<Group[]> {
-    return [
-      {
-        id: '1',
-        name: 'Administradores',
-        description: 'Grupo principal del sistema',
-        createdAt: '2026-05-17T00:00:00Z',
-        members: [
-          {
-            id: '1',
-            name: 'Sebastian Chacon',
-            email: 'sebastian@test.com',
-          },
-          {
-            id: '2',
-            name: 'Tony Clavel',
-            email: 'tony@test.com',
-          },
-        ],
-      },
-      {
-        id: '2',
-        name: 'QA',
-        description: 'Equipo encargado de testing y validaciones',
-        createdAt: '2026-05-17T00:00:00Z',
-        members: [
-          {
-            id: '3',
-            name: 'Julio Oliva',
-            email: 'julio@test.com',
-          },
-        ],
-      },
-      {
-        id: '3',
-        name: 'Frontend',
-        description: 'Equipo de interfaces y experiencia de usuario',
-        createdAt: '2026-05-17T00:00:00Z',
-        members: [],
-      },
-    ];
+    try {
+      const response = await apiClient.get(GROUPS_ENDPOINT);
+      const data = response.data?.data;
+
+      if (Array.isArray(data)) {
+        return data as Group[];
+      }
+
+      return (data?.items ?? response.data?.data ?? []) as Group[];
+    } catch (error) {
+      console.error('Error getting groups:', error);
+      throw error;
+    }
   },
 
   async getGroupById(groupId: string): Promise<Group> {
     try {
-      const response = await apiClient.get(
-        `${GROUPS_ENDPOINT}/${groupId}`
-      );
+      const response = await apiClient.get(`${GROUPS_ENDPOINT}/${groupId}`);
+      const data = response.data?.data || response.data;
 
-      return response.data?.data || response.data;
+      if (data && typeof data === 'object' && 'group' in data) {
+        const rawGroup = (data as Record<string, unknown>).group as Group;
+        const members = (data as Record<string, unknown>).members as GroupMember[] | undefined;
+        return {
+          ...rawGroup,
+          members,
+        };
+      }
+
+      return data as Group;
     } catch (error) {
       console.error(`Error getting group ${groupId}:`, error);
       throw error;

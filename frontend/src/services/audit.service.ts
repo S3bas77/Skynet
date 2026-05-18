@@ -18,11 +18,6 @@ interface RawAuditLog {
   createdAt: string;
 }
 
-interface AuditLogsResponse {
-  data: RawAuditLog[];
-  message?: string;
-}
-
 export const getAuditLogs = async (): Promise<AuditLog[]> => {
   try {
     const response = await apiClient.get('/audit-logs');
@@ -39,7 +34,6 @@ export const getAuditLogs = async (): Promise<AuditLog[]> => {
     }));
   } catch (error) {
     console.error('Error obteniendo logs de auditoría:', error);
-
     throw new Error('No se pudieron obtener los logs de auditoría');
   }
 };
