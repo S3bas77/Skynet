@@ -52,15 +52,25 @@ describe('AuditLogsPage', () => {
 
     await waitFor(() => {
       expect(screen.getAllByText('USER_CREATED').length).toBeGreaterThan(0);
-      expect(screen.getByText('admin-1')).toBeTruthy();
+      expect(screen.getAllByText('admin-1').length).toBeGreaterThan(0);
     });
   });
 
   it('renderiza columnas esperadas', async () => {
-    mockedGetAuditLogs.mockResolvedValue([]);
+  mockedGetAuditLogs.mockResolvedValue([
+    {
+      id: '1',
+      action: 'USER_CREATED',
+      userId: 'admin-1',
+      entity: 'USER',
+      entityId: '10',
+      createdAt: '2026-05-14',
+    },
+  ]);
 
-    renderWithProviders(<AuditLogsPage />);
+  renderWithProviders(<AuditLogsPage />);
 
+  await waitFor(() => {
     expect(
       screen.getByRole('columnheader', { name: /acción/i })
     ).toBeTruthy();
@@ -73,6 +83,7 @@ describe('AuditLogsPage', () => {
       screen.getByRole('columnheader', { name: /entidad/i })
     ).toBeTruthy();
   });
+});
 
   it('renderiza estado vacío', async () => {
     mockedGetAuditLogs.mockResolvedValue([]);

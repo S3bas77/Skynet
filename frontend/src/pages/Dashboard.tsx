@@ -7,20 +7,6 @@ import { Button } from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 
-const recentLogs = [
-  { id: 1, user: 'John Doe', action: 'Inicio de sesión' },
-  { id: 2, user: 'Alice Smith', action: 'Inicio de sesión' },
-  { id: 3, user: 'Bob Johnson', action: 'Inicio de sesión' },
-  { id: 4, user: 'Carol Clark', action: 'Inicio de sesión' },
-];
-
-const recentUsers = [
-  { id: 1, name: 'John Doe', email: 'john.doe@email.com', role: 'Administrador', active: true },
-  { id: 2, name: 'Alice Smith', email: 'alice.smith@email.com', role: 'Administrador', active: true },
-  { id: 3, name: 'Bob Johnson', email: 'bob.johnson@email.com', role: 'Estudiante', active: true },
-  { id: 4, name: 'Carol Clark', email: 'carol.clark@email.com', role: 'Estudiante', active: true },
-];
-
 const statCards = [
   { label: 'Usuarios', value: '133', from: '#6ea8fe', to: '#4361ee' },
   { label: 'Grupos', value: '137', from: '#c084fc', to: '#7c3aed' },
@@ -46,23 +32,6 @@ const fmt = (d: Date) =>
     minute: '2-digit',
     second: '2-digit',
   });
-
-const Avatar = ({ name, size = 32 }: { name: string; size?: number }) => {
-  const initials = name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-  return (
-    <div
-      style={{ width: size, height: size, fontSize: size * 0.38 }}
-      className="rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold shrink-0"
-    >
-      {initials}
-    </div>
-  );
-};
 
 const Dashboard = () => {
   const navigate = useNavigate();
