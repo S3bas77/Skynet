@@ -154,10 +154,9 @@ describe('Audit Logs - Integration', () => {
       .query({ userId: other.id })
       .set('Authorization', `Bearer ${token}`);
 
-    // The API forces teachers to their own id; assert they cannot see other user logs
-    expect(res.status).toBe(200);
-    const rows = res.body.data.data as Array<Record<string, any>>;
-    expect(rows.every((r) => r.actorUserId === teacher.id)).toBe(true);
+    // Teachers attempting to explicitly request another user's logs must be forbidden
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
   });
 
   it('rejects unauthenticated access (401 Unauthorized)', async () => {
