@@ -1,9 +1,9 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { beforeAll, beforeEach, afterEach, afterAll, describe, it, expect } from '@jest/globals';
-import app from '../../../src/app';
-import prisma from '../../../src/config/database';
-import { logAction } from '../../../src/services/audit.service';
+import { beforeAll, beforeEach, afterEach, afterAll, describe, it, expect, jest } from '@jest/globals';
+import app from '../../src/app';
+import prisma from '../../src/config/database';
+import { logAction } from '../../src/services/audit.service';
 
 // NOTE: This integration test suite uses a real test database. Configure
 // `DATABASE_URL` in your environment to point to a dedicated test database
