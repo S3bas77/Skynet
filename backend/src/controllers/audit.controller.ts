@@ -24,6 +24,11 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
     const rawOffset = req.query.offset as string | undefined;
 
     if (actorRole === 'teacher') {
+      // Teachers may only request their own audit logs. If they attempt to
+      // filter by another user's id explicitly, reject with 403 Forbidden.
+      if (req.query.userId !== undefined && req.query.userId !== actorUserId) {
+        return respondError(res, 'FORBIDDEN', 403);
+      }
       userId = actorUserId;
     }
 
