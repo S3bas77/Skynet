@@ -39,22 +39,15 @@ Cypress.Commands.add("login", () => {
   cy.visit("/login");
 
   cy.get('input[placeholder="tu@correo.com"]')
-    .should("exist")
     .should("be.visible")
-    .click()
-    .type("admin@test.com", { delay: 50 });
+    .type("admin@test.com");
 
   cy.get('input[placeholder="••••••••"]')
-    .should("exist")
     .should("be.visible")
-    .click()
-    .type("admin123", { delay: 50 });
+    .type("admin123");
 
   cy.get('button[type="submit"]')
-    .should("be.visible")
     .click();
-
-  cy.wait(2000);
 
   cy.url().should("not.include", "/login");
 });

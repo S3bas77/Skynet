@@ -39,37 +39,17 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
       return respondError(res, 'La fecha de fin no es una fecha ISO válida', 400);
     }
 
-    let limit = 20;
-    let offset = 0;
+    const page = Number(req.query.page || 1);
+    const limit = Number(req.query.limit || 20);
 
-    if (rawLimit !== undefined) {
-      if (!isPositiveInteger(rawLimit)) {
-        return respondError(res, 'El parámetro "limit" debe ser un número entero positivo', 400);
-      }
-      limit = parseInt(rawLimit, 10);
+    if (!Number.isInteger(page) || page <= 0) {
+      return respondError(res, 'El parámetro "page" debe ser un entero positivo', 400);
+    }
+    if (!Number.isInteger(limit) || limit <= 0) {
+      return respondError(res, 'El parámetro "limit" debe ser un entero positivo', 400);
     }
 
-    if (rawOffset !== undefined) {
-      if (!isNonNegativeInteger(rawOffset)) {
-        return respondError(
-          res,
-          'El parámetro "offset" debe ser un número entero no negativo',
-          400
-        );
-      }
-      offset = parseInt(rawOffset, 10);
-    }
-
-    const result = await getAuditLogsService({
-      userId,
-      action,
-      entity,
-      entityType,
-      startDate: startDate ? new Date(startDate) : undefined,
-      endDate: endDate ? new Date(endDate) : undefined,
-      limit,
-      offset,
-    });
+    const result = await getAuditLogsService(page, limit);
 
     return success(res, result);
   } catch (err) {
