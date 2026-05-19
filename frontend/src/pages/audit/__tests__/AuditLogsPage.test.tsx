@@ -37,16 +37,21 @@ describe('AuditLogsPage', () => {
   });
 
   it('renderiza logs obtenidos del servicio', async () => {
-    mockedGetAuditLogs.mockResolvedValue([
-      {
-        id: '1',
-        action: 'USER_CREATED',
-        userId: 'admin-1',
-        entity: 'USER',
-        entityId: '10',
-        createdAt: '2026-05-14',
-      },
-    ]);
+    mockedGetAuditLogs.mockResolvedValue({
+      data: [
+        {
+          id: '1',
+          action: 'USER_CREATED',
+          userId: 'admin-1',
+          entity: 'USER',
+          entityId: '10',
+          createdAt: '2026-05-14',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 20,
+    });
 
     renderWithProviders(<AuditLogsPage />);
 
@@ -57,16 +62,21 @@ describe('AuditLogsPage', () => {
   });
 
   it('renderiza columnas esperadas', async () => {
-  mockedGetAuditLogs.mockResolvedValue([
-    {
-      id: '1',
-      action: 'USER_CREATED',
-      userId: 'admin-1',
-      entity: 'USER',
-      entityId: '10',
-      createdAt: '2026-05-14',
-    },
-  ]);
+  mockedGetAuditLogs.mockResolvedValue({
+    data: [
+      {
+        id: '1',
+        action: 'USER_CREATED',
+        userId: 'admin-1',
+        entity: 'USER',
+        entityId: '10',
+        createdAt: '2026-05-14',
+      },
+    ],
+    total: 1,
+    page: 1,
+    limit: 20,
+  });
 
   renderWithProviders(<AuditLogsPage />);
 
@@ -86,7 +96,7 @@ describe('AuditLogsPage', () => {
 });
 
   it('renderiza estado vacío', async () => {
-    mockedGetAuditLogs.mockResolvedValue([]);
+    mockedGetAuditLogs.mockResolvedValue({ data: [], total: 0, page: 1, limit: 20 });
 
     renderWithProviders(<AuditLogsPage />);
 

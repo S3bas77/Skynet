@@ -9,57 +9,72 @@ export type AuditLogsFilter = {
   entity?: string;
   startDate?: Date;
   endDate?: Date;
-  limit: number;
-  offset: number;
+  limit?: number;
+  offset?: number;
 };
 
 export type AuditLogsResult = {
   data: Prisma.AuditLogGetPayload<object>[];
   total: number;
   limit: number;
-  offset: number;
+  page: number;
 };
 
-export const getAuditLogs = async (filter: AuditLogsFilter): Promise<AuditLogsResult> => {
+export const getAuditLogs = async (
+  page: number,
+  limit: number,
+  filter?: Omit<AuditLogsFilter, 'limit' | 'offset'>
+): Promise<AuditLogsResult> => {
   const where: Prisma.AuditLogWhereInput = {};
 
-  if (filter.userId) {
+  if (filter?.userId) {
     where.actorUserId = filter.userId;
   }
 
-  if (filter.action) {
+  if (filter?.action) {
     const normalized = filter.action.trim().toUpperCase();
     if (Object.values(ActionType).includes(normalized as ActionType)) {
       where.actionType = normalized as ActionType;
     }
   }
 
-  if (filter.entityType) {
+  if (filter?.entityType) {
     where.targetType = filter.entityType;
   }
 
-  if (filter.entity) {
+  if (filter?.entity) {
     where.targetId = filter.entity;
   }
 
-  if (filter.startDate || filter.endDate) {
+  if (filter?.startDate || filter?.endDate) {
     where.createdAt = {
       ...(filter.startDate ? { gte: filter.startDate } : {}),
       ...(filter.endDate ? { lte: filter.endDate } : {}),
     };
   }
 
-  const [data, total] = await Promise.all([
+  const skip = Math.max(0, (page - 1) * limit);
+
+  const [logs, total] = await Promise.all([
     prisma.auditLog.findMany({
       where,
+      skip,
+      take: limit,
       orderBy: { createdAt: 'desc' },
-      take: filter.limit,
-      skip: filter.offset,
+      include: {
+        actor: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+      },
     }),
     prisma.auditLog.count({ where }),
   ]);
 
-  return { data, total, limit: filter.limit, offset: filter.offset };
+  return { data: logs, total, page, limit };
 };
 
 export const AUDIT_ACTION_TYPES = {
