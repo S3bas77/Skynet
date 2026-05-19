@@ -49,7 +49,7 @@ export const getAuditLogs = async (
 ): Promise<AuditLogsResponse> => {
   try {
     const params = { page, limit, ...filter };
-    const response = await apiClient.get('/audit-logs', { params });
+    const response = await apiClient.get('/audit', { params });
 
     const payload = response.data?.data || response.data || {};
 

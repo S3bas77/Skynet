@@ -20,6 +20,7 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
     const entityType = req.query.entityType as string | undefined;
     const startDate = req.query.startDate as string | undefined;
     const endDate = req.query.endDate as string | undefined;
+    const rawPage = req.query.page as string | undefined;
     const rawLimit = req.query.limit as string | undefined;
     const rawOffset = req.query.offset as string | undefined;
 
@@ -35,7 +36,6 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
     }
 
     let limit = 20;
-    let offset = 0;
 
     if (rawLimit !== undefined) {
       if (!isPositiveInteger(rawLimit)) {
@@ -44,7 +44,18 @@ export const getAuditLogs = async (req: Request, res: Response): Promise<Respons
       limit = parseInt(rawLimit, 10);
     }
 
-    if (rawOffset !== undefined) {
+    let offset = 0;
+
+    if (rawPage !== undefined) {
+      if (!isPositiveInteger(rawPage)) {
+        return respondError(
+          res,
+          'El parámetro "page" debe ser un número entero positivo',
+          400
+        );
+      }
+      offset = (parseInt(rawPage, 10) - 1) * limit;
+    } else if (rawOffset !== undefined) {
       if (!isNonNegativeInteger(rawOffset)) {
         return respondError(
           res,
