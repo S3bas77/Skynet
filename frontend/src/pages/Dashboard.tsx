@@ -7,20 +7,6 @@ import { Button } from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 
-const recentLogs = [
-  { id: 1, user: 'John Doe', action: 'Inicio de sesión' },
-  { id: 2, user: 'Alice Smith', action: 'Inicio de sesión' },
-  { id: 3, user: 'Bob Johnson', action: 'Inicio de sesión' },
-  { id: 4, user: 'Carol Clark', action: 'Inicio de sesión' },
-];
-
-const recentUsers = [
-  { id: 1, name: 'John Doe', email: 'john.doe@email.com', role: 'Administrador', active: true },
-  { id: 2, name: 'Alice Smith', email: 'alice.smith@email.com', role: 'Administrador', active: true },
-  { id: 3, name: 'Bob Johnson', email: 'bob.johnson@email.com', role: 'Estudiante', active: true },
-  { id: 4, name: 'Carol Clark', email: 'carol.clark@email.com', role: 'Estudiante', active: true },
-];
-
 const statCards = [
   { label: 'Usuarios', value: '133', from: '#6ea8fe', to: '#4361ee' },
   { label: 'Grupos', value: '137', from: '#c084fc', to: '#7c3aed' },
@@ -46,23 +32,6 @@ const fmt = (d: Date) =>
     minute: '2-digit',
     second: '2-digit',
   });
-
-const Avatar = ({ name, size = 32 }: { name: string; size?: number }) => {
-  const initials = name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-  return (
-    <div
-      style={{ width: size, height: size, fontSize: size * 0.38 }}
-      className="rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold shrink-0"
-    >
-      {initials}
-    </div>
-  );
-};
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -146,90 +115,6 @@ const Dashboard = () => {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-2">
-          <Card padding="md" className="border-slate-200">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-sm font-semibold text-slate-900">Últimos Registros</p>
-              </div>
-              <button className="text-xs text-slate-500 border border-slate-200 rounded-lg px-3 py-1 hover:bg-slate-50 transition-colors">
-                Ver todos ▾
-              </button>
-            </div>
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="text-slate-500 uppercase text-[11px] tracking-[0.12em] border-b border-slate-100">
-                  <th className="text-left pb-2 font-semibold">Evento</th>
-                  <th className="text-left pb-2 font-semibold">Usuario</th>
-                  <th className="text-left pb-2 font-semibold">Acción</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentLogs.map(({ id, user: u, action }) => (
-                  <tr key={id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-500 text-sm">👤</div>
-                    </td>
-                    <td className="py-3">
-                      <div className="flex items-center gap-2">
-                        <Avatar name={u} size={24} />
-                        <span className="text-slate-700 font-medium">{u}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 text-slate-500">{action}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="flex items-center justify-center gap-2 mt-4 text-xs text-slate-400">
-              {['«', '‹', '1', '›', '»'].map((c, idx) => (
-                <button key={idx} className={`w-8 h-8 rounded-lg transition-colors ${c === '1' ? 'bg-slate-100 text-slate-700 font-semibold' : 'hover:bg-slate-50'}`}>
-                  {c}
-                </button>
-              ))}
-            </div>
-          </Card>
-
-          <Card padding="md" className="border-slate-200">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-sm font-semibold text-slate-900">Usuarios Recientes</p>
-              </div>
-              <Button size="sm">+ Crear Usuario</Button>
-            </div>
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="text-slate-500 uppercase text-[11px] tracking-[0.12em] border-b border-slate-100">
-                  {['Nombre', 'Email', 'Rol', 'Estado'].map((header) => (
-                    <th key={header} className="text-left pb-2 font-semibold">{header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentUsers.map(({ id, name, email, role, active }) => (
-                  <tr key={id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-3">
-                      <div className="flex items-center gap-2">
-                        <Avatar name={name} size={24} />
-                        <span className="text-slate-700 font-medium">{name}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 text-slate-400 truncate max-w-[100px]">{email}</td>
-                    <td className="py-3 text-slate-500">{role}</td>
-                    <td className="py-3">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
-                        {active ? 'Activo' : 'Inactivo'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="flex items-center justify-end gap-2 mt-4 text-xs text-slate-400">
-              {['‹', '›'].map((c, idx) => (
-                <button key={idx} className="w-8 h-8 rounded-lg hover:bg-slate-50 transition-colors">{c}</button>
-              ))}
-            </div>
-          </Card>
         </div>
       </div>
     </DashboardLayout>

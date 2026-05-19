@@ -1,9 +1,14 @@
 import apiClient from './apiClient';
 
 export interface GroupMember {
-  id: string;
-  name: string;
-  email: string;
+  userId: string;
+  role?: string;
+  createdAt?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
 }
 
 export interface Group {
@@ -35,8 +40,13 @@ const groupService = {
   async getGroups(): Promise<Group[]> {
     try {
       const response = await apiClient.get(GROUPS_ENDPOINT);
+      const data = response.data?.data;
 
-      return response.data?.data || response.data || [];
+      if (Array.isArray(data)) {
+        return data as Group[];
+      }
+
+      return (data?.items ?? response.data?.data ?? []) as Group[];
     } catch (error) {
       console.error('Error getting groups:', error);
       throw error;
@@ -45,11 +55,19 @@ const groupService = {
 
   async getGroupById(groupId: string): Promise<Group> {
     try {
-      const response = await apiClient.get(
-        `${GROUPS_ENDPOINT}/${groupId}`
-      );
+      const response = await apiClient.get(`${GROUPS_ENDPOINT}/${groupId}`);
+      const data = response.data?.data || response.data;
 
-      return response.data?.data || response.data;
+      if (data && typeof data === 'object' && 'group' in data) {
+        const rawGroup = (data as Record<string, unknown>).group as Group;
+        const members = (data as Record<string, unknown>).members as GroupMember[] | undefined;
+        return {
+          ...rawGroup,
+          members,
+        };
+      }
+
+      return data as Group;
     } catch (error) {
       console.error(`Error getting group ${groupId}:`, error);
       throw error;
@@ -83,6 +101,15 @@ const groupService = {
       return response.data?.data || response.data;
     } catch (error) {
       console.error(`Error updating group ${groupId}:`, error);
+      throw error;
+    }
+  },
+
+  async deleteGroup(groupId: string): Promise<void> {
+    try {
+      await apiClient.delete(`${GROUPS_ENDPOINT}/${groupId}`);
+    } catch (error) {
+      console.error(`Error deleting group ${groupId}:`, error);
       throw error;
     }
   },

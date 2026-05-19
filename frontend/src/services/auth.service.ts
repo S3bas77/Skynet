@@ -17,12 +17,13 @@ export interface LoginResponse {
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     const response = await apiClient.post<LoginResponse>('/auth/login', credentials);
+    const payload = (response.data as any).data ?? response.data;
 
     // Persistir token para que el interceptor lo incluya en requests futuros
-    localStorage.setItem('token', response.data.token);
-    localStorage.setItem('user', JSON.stringify(response.data.user));
+    localStorage.setItem('token', payload.token);
+    localStorage.setItem('user', JSON.stringify(payload.user));
 
-    return response.data;
+    return payload;
   },
 
   logout(): void {

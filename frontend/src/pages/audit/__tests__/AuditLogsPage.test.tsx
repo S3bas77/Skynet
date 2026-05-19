@@ -1,17 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
 
 import AuditLogsPage from '../AuditLogsPage';
+import { store } from '../../../store/store';
 
 import * as auditService from '../../../services/audit.service';
 
-vi.mock('@/services/audit.service', () => ({
-  getAuditLogs: vi.fn(),
-}));
+const mockedGetAuditLogs = vi.spyOn(auditService, 'getAuditLogs');
 
-const mockedGetAuditLogs = vi.mocked(
-  auditService.getAuditLogs
-);
+const renderWithProviders = (ui: React.ReactElement) =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </Provider>
+  );
 
 describe('AuditLogsPage', () => {
   beforeEach(() => {
@@ -25,15 +29,41 @@ describe('AuditLogsPage', () => {
         })
     );
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     expect(
-      screen.getByText(/loading/i)
-    ).toBeInTheDocument();
+      screen.getByText(/cargando registros/i)
+    ).toBeTruthy();
   });
 
   it('renderiza logs obtenidos del servicio', async () => {
-    mockedGetAuditLogs.mockResolvedValue([
+    mockedGetAuditLogs.mockResolvedValue({
+      data: [
+        {
+          id: '1',
+          action: 'USER_CREATED',
+          userId: 'admin-1',
+          entity: 'USER',
+          entityId: '10',
+          createdAt: '2026-05-14',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 20,
+    });
+
+    renderWithProviders(<AuditLogsPage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('USER_CREATED').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('admin-1').length).toBeGreaterThan(0);
+    });
+  });
+
+  it('renderiza columnas esperadas', async () => {
+  mockedGetAuditLogs.mockResolvedValue({
+    data: [
       {
         id: '1',
         action: 'USER_CREATED',
@@ -42,48 +72,38 @@ describe('AuditLogsPage', () => {
         entityId: '10',
         createdAt: '2026-05-14',
       },
-    ]);
-
-    render(<AuditLogsPage />);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText('USER_CREATED')
-      ).toBeInTheDocument();
-
-      expect(
-        screen.getByText('admin-1')
-      ).toBeInTheDocument();
-    });
+    ],
+    total: 1,
+    page: 1,
+    limit: 20,
   });
 
-  it('renderiza columnas esperadas', async () => {
-    mockedGetAuditLogs.mockResolvedValue([]);
+  renderWithProviders(<AuditLogsPage />);
 
-    render(<AuditLogsPage />);
+  await waitFor(() => {
+    expect(
+      screen.getByRole('columnheader', { name: /acción/i })
+    ).toBeTruthy();
 
     expect(
-      screen.getByText(/action/i)
-    ).toBeInTheDocument();
+      screen.getByRole('columnheader', { name: /usuario/i })
+    ).toBeTruthy();
 
     expect(
-      screen.getByText(/user/i)
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText(/entity/i)
-    ).toBeInTheDocument();
+      screen.getByRole('columnheader', { name: /entidad/i })
+    ).toBeTruthy();
   });
+});
 
   it('renderiza estado vacío', async () => {
-    mockedGetAuditLogs.mockResolvedValue([]);
+    mockedGetAuditLogs.mockResolvedValue({ data: [], total: 0, page: 1, limit: 20 });
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     await waitFor(() => {
       expect(
-        screen.getByText(/no logs found/i)
-      ).toBeInTheDocument();
+        screen.getAllByText(/no se encontraron logs/i).length
+      ).toBeGreaterThan(0);
     });
   });
 
@@ -94,12 +114,14 @@ describe('AuditLogsPage', () => {
       )
     );
 
-    render(<AuditLogsPage />);
+    renderWithProviders(<AuditLogsPage />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/no se pudieron obtener/i)
-      ).toBeInTheDocument();
+      expect(mockedGetAuditLogs).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/no se pudieron obtener/i).length).toBeGreaterThan(0);
     });
   });
 });
