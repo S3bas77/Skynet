@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GroupForm } from './GroupForm';
+import { GroupForm } from '../GroupForm';
 
 describe('GroupForm Component', () => {
   // Función falsa (mock) para comprobar si el formulario envía los datos
