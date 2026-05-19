@@ -25,9 +25,19 @@ const getContextFromReq = (req: Request) => ({
 
 export const listUsers = async (req: Request, res: Response): Promise<Response> => {
   try {
+    const roleInput = (req.query.role as string | undefined)?.toLowerCase();
+    const statusInput = (req.query.status as string | undefined)?.toLowerCase();
+    const validRoles: ('admin' | 'teacher' | 'student' | undefined)[] = ['admin', 'teacher', 'student'];
+    const validStatuses: ('active' | 'blocked' | 'deactivated' | 'pending_deletion' | undefined)[] = [
+      'active',
+      'blocked',
+      'deactivated',
+      'pending_deletion',
+    ];
+    
     const filter = {
-      role: req.query.role as string | undefined,
-      status: req.query.status as string | undefined,
+      role: (validRoles.includes(roleInput as any) ? roleInput : undefined) as 'admin' | 'teacher' | 'student' | undefined,
+      status: (validStatuses.includes(statusInput as any) ? statusInput : undefined) as 'active' | 'blocked' | 'deactivated' | 'pending_deletion' | undefined,
       search: req.query.search as string | undefined,
       includeDeleted: req.query.includeDeleted === 'true' || req.query.includeDeleted === '1',
     };
@@ -46,7 +56,7 @@ export const listUsers = async (req: Request, res: Response): Promise<Response> 
 
 export const getUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const result = await userService.getUserById(id, { actorRole: (req as any).user?.role });
     return success(res, result);
   } catch (err) {
@@ -80,7 +90,7 @@ export const createUser = async (req: Request, res: Response): Promise<Response>
 
 export const updateUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const input = req.body;
     const context = getContextFromReq(req);
     const updated = await userService.updateUser(id, input, context);
@@ -92,7 +102,7 @@ export const updateUser = async (req: Request, res: Response): Promise<Response>
 
 export const deleteUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const context = getContextFromReq(req);
     const deleted = await userService.deleteUser(id, context);
     return success(res, deleted);
@@ -103,7 +113,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<Response>
 
 export const blockUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const context = getContextFromReq(req);
     const blocked = await userService.blockUser(id, context);
     return success(res, blocked);
@@ -114,7 +124,7 @@ export const blockUser = async (req: Request, res: Response): Promise<Response> 
 
 export const unblockUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const context = getContextFromReq(req);
     const unblocked = await userService.unblockUser(id, context);
     return success(res, unblocked);
@@ -125,7 +135,7 @@ export const unblockUser = async (req: Request, res: Response): Promise<Response
 
 export const reactivateUser = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const context = getContextFromReq(req);
     const reactivated = await userService.reactivateUser(id, context);
     return success(res, reactivated);
@@ -136,7 +146,7 @@ export const reactivateUser = async (req: Request, res: Response): Promise<Respo
 
 export const resetPassword = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const id = req.params.id;
+    const id = req.params.id as string;
     const context = getContextFromReq(req);
     const result = await userService.resetPassword(id, context);
 

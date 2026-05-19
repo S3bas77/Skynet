@@ -1,5 +1,66 @@
 import { ActionType, Prisma } from '@prisma/client';
 import prisma from '../config/database';
+import { formatLocal } from '../utils/timezone';
+
+export type AuditLogsFilter = {
+  userId?: string;
+  action?: string;
+  entityType?: string;
+  entity?: string;
+  startDate?: Date;
+  endDate?: Date;
+  limit: number;
+  offset: number;
+};
+
+export type AuditLogsResult = {
+  data: Prisma.AuditLogGetPayload<object>[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export const getAuditLogs = async (filter: AuditLogsFilter): Promise<AuditLogsResult> => {
+  const where: Prisma.AuditLogWhereInput = {};
+
+  if (filter.userId) {
+    where.actorUserId = filter.userId;
+  }
+
+  if (filter.action) {
+    const normalized = filter.action.trim().toUpperCase();
+    if (Object.values(ActionType).includes(normalized as ActionType)) {
+      where.actionType = normalized as ActionType;
+    }
+  }
+
+  if (filter.entityType) {
+    where.targetType = filter.entityType;
+  }
+
+  if (filter.entity) {
+    where.targetId = filter.entity;
+  }
+
+  if (filter.startDate || filter.endDate) {
+    where.createdAt = {
+      ...(filter.startDate ? { gte: filter.startDate } : {}),
+      ...(filter.endDate ? { lte: filter.endDate } : {}),
+    };
+  }
+
+  const [data, total] = await Promise.all([
+    prisma.auditLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: filter.limit,
+      skip: filter.offset,
+    }),
+    prisma.auditLog.count({ where }),
+  ]);
+
+  return { data, total, limit: filter.limit, offset: filter.offset };
+};
 
 export type AuditLogsFilter = {
   userId?: string;
@@ -186,7 +247,10 @@ export const logAction = async (params: AuditActionParams): Promise<void> => {
     targetType: params.targetType?.trim() || DEFAULT_TARGET_TYPE,
     targetId: params.targetId ?? null,
     actionType,
-    detailsJson: safeDetails ?? undefined,
+    detailsJson: {
+      timestampLocal: formatLocal(new Date()),
+      ...(typeof safeDetails === 'object' && safeDetails !== null ? safeDetails : {}),
+    },
   },
 });
   } catch (err) {

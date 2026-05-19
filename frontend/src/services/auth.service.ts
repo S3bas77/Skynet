@@ -20,11 +20,13 @@ export const authService = {
 
     // Persistir token para que el interceptor lo incluya en requests futuros
     localStorage.setItem('token', response.data.token);
+    localStorage.setItem('user', JSON.stringify(response.data.user));
 
     return response.data;
   },
 
   logout(): void {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
   },
 };

@@ -2,6 +2,7 @@ import { Prisma, PrismaClient, User as PrismaUser } from '@prisma/client';
 import { ROLE_SET, RoleValue } from '../constants/roles';
 import { STATUS_SET, StatusValue } from '../constants/status';
 import type { User } from '../types/entities';
+import { formatLocal } from '../utils/timezone';
 
 // Re-export StatusValue for use in other modules
 export type { StatusValue } from '../constants/status';
@@ -394,6 +395,9 @@ export const toUserResponse = (user: PrismaUser): User => ({
   createdAt: user.createdAt.toISOString(),
   updatedAt: user.updatedAt.toISOString(),
   lastActivityAt: user.lastActivityAt?.toISOString() ?? null,
+  createdAtLocal: formatLocal(user.createdAt),
+  updatedAtLocal: formatLocal(user.updatedAt),
+  lastActivityAtLocal: user.lastActivityAt ? formatLocal(user.lastActivityAt) : null,
 });
 
 export const writeAuditLog = async (
