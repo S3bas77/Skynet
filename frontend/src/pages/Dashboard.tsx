@@ -6,13 +6,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-
-const statCards = [
-  { label: 'Usuarios', value: '133', from: '#6ea8fe', to: '#4361ee' },
-  { label: 'Grupos', value: '137', from: '#c084fc', to: '#7c3aed' },
-  { label: 'Logueados', value: '64', from: '#6ee7b7', to: '#059669' },
-  { label: 'Registros', value: '5,268', from: '#fcd34d', to: '#d97706' },
-];
+import { dashboardService, type DashboardResponse } from '../services/dashboard.service';
 
 const useClock = () => {
   const [now, setNow] = useState(new Date());
@@ -33,11 +27,60 @@ const fmt = (d: Date) =>
     second: '2-digit',
   });
 
+const maskIp = (ip?: string | null) => {
+  if (!ip) {
+    return 'IP no disponible';
+  }
+
+  const parts = ip.split('.');
+
+  if (parts.length !== 4) {
+    return ip;
+  }
+
+  return `${parts[0]}.${parts[1]}.xxx.xxxx`;
+};
+  
 const Dashboard = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const now = useClock();
+
+  const [dashboardData, setDashboardData] =
+  useState<DashboardResponse | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const statCards = [
+  {
+    label: 'Usuarios',
+    value: dashboardData?.total_users === 0
+    ? 'Sin usuarios'
+    : dashboardData?.total_users ?? 0,
+    route: '/users',
+  },
+  {
+    label: 'Grupos',
+    value: dashboardData?.total_groups === 0
+    ? 'Sin grupos'
+    : dashboardData?.total_groups ?? 0,
+    route: '/groups',
+  },
+  {
+    label: 'Logueados',
+    value: dashboardData?.active_users === 0
+    ? 'Sin activos'
+    : dashboardData?.active_users ?? 0,
+  },
+  {
+    label: 'Registros',
+    value: dashboardData?.process_count === 0
+      ? 'Sin registros'
+      : dashboardData?.process_count ?? 'Sin registros',
+  }
+];
 
   const handleLogout = () => {
     authService.logout();
@@ -45,15 +88,74 @@ const Dashboard = () => {
     navigate('/login');
   };
 
+const fetchDashboard = async () => {
+  try {
+    setLoading(true);
+
+    const data = await dashboardService.getDashboard();
+
+    setDashboardData(data);
+  } catch (error) {
+    console.error(error);
+    setError('Error al cargar dashboard');
+  } finally {
+    setLoading(false);
+  }
+};
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  if (loading) {
+    return (
+      <DashboardLayout
+        title="Tablero"
+        subtitle="Cargando dashboard..."
+      >
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
+          {[...Array(4)].map((_, i) => (
+            <Card
+              key={i}
+              padding="md"
+              className="h-32 animate-pulse bg-slate-100"
+            >
+              <div />
+            </Card>
+          ))}
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <DashboardLayout
+        title="Tablero"
+        subtitle="Error"
+      >
+        <Card padding="md" className="border-red-200 bg-red-50">
+          <p className="text-red-600 font-medium">
+            {error}
+          </p>
+
+          <Button
+            className="mt-4"
+            onClick={fetchDashboard}
+          >
+            Reintentar
+          </Button>
+        </Card>
+      </DashboardLayout>
+    );
+  }
+  
   return (
     <DashboardLayout
       title="Tablero"
       subtitle="Resumen del sistema SkyNet"
       actions={
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => navigate('/users/create')}>
-            + Usuario
-          </Button>
           <Button variant="danger" size="sm" onClick={handleLogout}>
             Salir
           </Button>
@@ -62,8 +164,20 @@ const Dashboard = () => {
     >
       <div className="w-full space-y-6">
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
-          {statCards.map(({ label, value }) => (
-            <Card key={label} padding="md" className="border-slate-200">
+          {statCards.map(({ label, value, route }) => (
+            <Card
+              key={label}
+              padding="md"
+              onClick={() => route && navigate(route)}
+              className="
+                border-slate-200
+                cursor-pointer
+                transition
+                hover:-translate-y-1
+                hover:shadow-md
+                hover:border-indigo-300
+              "
+            >
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.24em] text-slate-500">{label}</p>
@@ -81,11 +195,27 @@ const Dashboard = () => {
               <span>≡</span>
               <h3 className="text-sm font-semibold">Servidor</h3>
             </div>
-            <p className="text-sm text-indigo-500 font-medium mb-2">skynet.upb.edu</p>
             <div className="space-y-1 text-[12px] text-slate-500">
-              <p>Apache</p>
-              <p>PHP versión 7.4.33</p>
-              <p>DB versión 5.5.68-MariaDB</p>
+              <p>
+                Servidor web:
+                <span className="ml-1">
+                  {dashboardData?.web_server ?? 'Pendiente backend'}
+                </span>
+              </p>
+
+              <p>
+                Runtime:
+                <span className="ml-1">
+                  {dashboardData?.runtime_version ?? 'Pendiente backend'}
+                </span>
+              </p>
+
+              <p>
+                Base de datos:
+                <span className="ml-1">
+                  {dashboardData?.database_version ?? 'Pendiente backend'}
+                </span>
+              </p>
             </div>
           </Card>
           <Card padding="md" className="border-slate-200">
@@ -98,7 +228,7 @@ const Dashboard = () => {
               <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
               Conectado desde
             </div>
-            <p className="text-[11px] text-slate-400 font-mono">190.128.xxx.xxxx ████████</p>
+            <p className="text-[11px] text-slate-400 font-mono">{maskIp(dashboardData?.client_ip)}</p>
           </Card>
           <Card padding="md" className="border-slate-200">
             <div className="flex items-center justify-between mb-3">
@@ -106,11 +236,16 @@ const Dashboard = () => {
                 <span>👤</span>
                 <h3 className="text-sm font-semibold">Usuario</h3>
               </div>
-              <Button variant="ghost" size="sm">+ Crear Usuario</Button>
             </div>
-            <p className="text-sm font-semibold text-slate-900 mb-1">{user?.name ?? 'Usuario'}</p>
-            <p className="text-xs text-slate-500 mb-2">Docente Administrador</p>
-            <p className="text-xs text-indigo-500 hover:underline">Bitácora de Cambios</p>
+            <p className="text-sm font-semibold text-slate-900 mb-1">
+              {user?.name ?? user?.email ?? 'Usuario'}
+            </p>
+            <p className="text-xs text-slate-500 mb-2">
+              {user?.role ?? 'Sin rol'}
+            </p>
+            <p className="text-xs text-indigo-500 hover:underline cursor-pointer">
+              Bitácora de Cambios
+            </p>
           </Card>
         </div>
 
