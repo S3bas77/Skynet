@@ -195,25 +195,47 @@ const fetchDashboard = async () => {
               <span>≡</span>
               <h3 className="text-sm font-semibold">Servidor</h3>
             </div>
-            <div className="space-y-1 text-[12px] text-slate-500">
+
+            <div className="space-y-2 text-[12px] text-slate-500">
               <p>
-                Servidor web:
-                <span className="ml-1">
-                  {dashboardData?.web_server ?? 'Pendiente backend'}
+                Estado:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.server_status ?? 'offline'}
                 </span>
               </p>
 
               <p>
-                Runtime:
-                <span className="ml-1">
-                  {dashboardData?.runtime_version ?? 'Pendiente backend'}
+                RAM usada:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.ram_used_percent ?? 0}%
                 </span>
               </p>
 
               <p>
-                Base de datos:
-                <span className="ml-1">
-                  {dashboardData?.database_version ?? 'Pendiente backend'}
+                Swap usada:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.swap_used_percent ?? 0}%
+                </span>
+              </p>
+
+              <p>
+                Disco usado:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.disk_used_percent ?? 0}%
+                </span>
+              </p>
+
+              <p>
+                Sistemas montados:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.mounted_filesystems_count ?? 0}
+                </span>
+              </p>
+
+              <p>
+                Última captura:
+                <span className="ml-1 font-medium text-slate-700">
+                  {dashboardData?.captured_at ?? 'No disponible'}
                 </span>
               </p>
             </div>

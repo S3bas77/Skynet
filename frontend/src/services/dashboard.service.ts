@@ -18,10 +18,6 @@ export interface DashboardResponse {
   captured_at: string;
 
   client_ip?: string;
-
-  web_server?: string;
-  runtime_version?: string;
-  database_version?: string;
 }
 
 export const dashboardService = {
