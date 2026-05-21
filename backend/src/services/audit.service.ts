@@ -20,15 +20,11 @@ export type AuditLogsResult = {
   page: number;
 };
 
-<<<<<<< HEAD
-export const getAuditLogs = async (filter: AuditLogsFilter = {}): Promise<AuditLogsResult> => {
-=======
 export const getAuditLogs = async (
   page: number,
   limit: number,
   filter?: Omit<AuditLogsFilter, 'limit' | 'offset'>
 ): Promise<AuditLogsResult> => {
->>>>>>> develop
   const where: Prisma.AuditLogWhereInput = {};
 
   if (filter?.userId) {
@@ -57,22 +53,12 @@ export const getAuditLogs = async (
     };
   }
 
-<<<<<<< HEAD
-  const limit = Math.max(1, filter.limit ?? 20);
-  const offset = Math.max(0, filter.offset ?? 0);
-  const page = Math.floor(offset / limit) + 1;
-=======
   const skip = Math.max(0, (page - 1) * limit);
->>>>>>> develop
 
   const [logs, total] = await Promise.all([
     prisma.auditLog.findMany({
       where,
-<<<<<<< HEAD
-      skip: offset,
-=======
       skip,
->>>>>>> develop
       take: limit,
       orderBy: { createdAt: 'desc' },
       include: {
