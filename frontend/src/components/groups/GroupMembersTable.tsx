@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../ui/Button';
 
 // Definimos qué estructura tiene un miembro
 export interface GroupMember {
@@ -11,9 +12,10 @@ export interface GroupMember {
 // Definimos las props que recibirá el componente
 interface GroupMembersTableProps {
   members: GroupMember[];
+  onRemove?: (id: string) => void;
 }
 
-export const GroupMembersTable: React.FC<GroupMembersTableProps> = ({ members }) => {
+export const GroupMembersTable: React.FC<GroupMembersTableProps> = ({ members, onRemove }) => {
   // Manejo de estado vacío (cuando no hay miembros)
   if (!members || members.length === 0) {
     return (
@@ -31,6 +33,9 @@ export const GroupMembersTable: React.FC<GroupMembersTableProps> = ({ members })
             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Nombre</th>
             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Email</th>
             <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Rol</th>
+            {onRemove ? (
+              <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Acción</th>
+            ) : null}
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-slate-200">
@@ -45,6 +50,13 @@ export const GroupMembersTable: React.FC<GroupMembersTableProps> = ({ members })
               <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 capitalize">
                 {member.role}
               </td>
+              {onRemove ? (
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
+                  <Button variant="ghost" size="sm" onClick={() => onRemove(member.id)}>
+                    Quitar
+                  </Button>
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
