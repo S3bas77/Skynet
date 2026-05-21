@@ -13,9 +13,9 @@ describe("Protected Routes", () => {
   it("allows authenticated users to access dashboard", () => {
     cy.login();
 
-    cy.visit("/dashboard");
+    cy.visit("/");
 
-    cy.url().should("include", "/dashboard");
+    cy.url().should("eq", Cypress.config().baseUrl + "/");
   });
 
   it("allows navigation between protected routes", () => {
@@ -27,12 +27,12 @@ describe("Protected Routes", () => {
     cy.visit("/groups");
     cy.url().should("include", "/groups");
 
-    cy.visit("/dashboard");
-    cy.url().should("include", "/dashboard");
+    cy.visit("/");
+    cy.url().should("eq", Cypress.config().baseUrl + "/");
   });
 
   it("protects direct URL access", () => {
-    cy.visit("/dashboard");
+    cy.visit("/users");
 
     cy.url().should("include", "/login");
   });
@@ -40,7 +40,7 @@ describe("Protected Routes", () => {
   it("maintains authenticated session during navigation", () => {
     cy.login();
 
-    cy.visit("/dashboard");
+    cy.visit("/");
 
     cy.visit("/users");
 

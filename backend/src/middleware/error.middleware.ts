@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { sendError } from '../utils/response';
 
 type AppError = {
   status?: number;
@@ -18,9 +19,9 @@ export const errorMiddleware = (
 
   console.error(`[Error] ${status} - ${message}`);
 
-  res.status(status).json({
-    success: false,
-    status,
-    message,
-  });
+  if (error instanceof Error) {
+    return sendError(res, error);
+  }
+
+  return sendError(res, message, status);
 };
