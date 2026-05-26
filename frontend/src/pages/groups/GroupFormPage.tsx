@@ -30,7 +30,7 @@ export default function GroupFormPage() {
 
   const [formInitialValues, setFormInitialValues] = useState<GroupFormValues>({ name: '', description: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [descriptionCount, setDescriptionCount] = useState(0);
+  const [, setDescriptionCount] = useState(0);
 
   useEffect(() => {
     const loadGroup = async () => {

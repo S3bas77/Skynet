@@ -20,7 +20,8 @@ export const GroupForm: React.FC<GroupFormProps> = ({
   mode, 
   initialValues, 
   onSubmit, 
-  isLoading = false 
+  isLoading = false,
+  onChange
 }) => {
   // Configuración de React Hook Form
   const { 

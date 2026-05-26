@@ -1,6 +1,5 @@
 import type { FC, ReactNode } from 'react';
 import { useAppSelector } from '../../store/hooks';
-import { Button } from '../ui/Button';
 
 interface TopbarProps {
   title: string;
