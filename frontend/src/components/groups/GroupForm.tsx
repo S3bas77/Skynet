@@ -13,6 +13,7 @@ interface GroupFormProps {
   initialValues?: GroupFormData;
   onSubmit: (data: GroupFormData) => void;
   isLoading?: boolean;
+  onChange?: (values: GroupFormData) => void;
 }
 
 export const GroupForm: React.FC<GroupFormProps> = ({ 
@@ -25,10 +26,19 @@ export const GroupForm: React.FC<GroupFormProps> = ({
   const { 
     register, 
     handleSubmit, 
+    watch,
     formState: { errors } 
   } = useForm<GroupFormData>({
     defaultValues: initialValues || { name: '', description: '' }
   });
+
+  React.useEffect(() => {
+    if (!onChange) return;
+    const subscription = watch((value) => {
+      onChange(value as GroupFormData);
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, onChange]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4">

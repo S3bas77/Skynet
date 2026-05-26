@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
+import { GroupMembersTable } from '../../components/groups/GroupMembersTable';
 import groupService from '../../services/group.service';
 import { getUsers } from '../../services/user.service';
 import type { Group, GroupMember } from '../../services/group.service';
@@ -95,6 +96,15 @@ export default function GroupDetailPage() {
       year: 'numeric',
     });
   };
+
+  const mappedMembers = useMemo(() => {
+    return (group?.members ?? []).map((m) => ({
+      id: m.userId,
+      name: m.user?.name || 'Usuario',
+      email: m.user?.email || 'email@desconocido',
+      role: m.role || 'Sin rol',
+    }));
+  }, [group?.members]);
 
   const getStatusLabel = () => {
     const status = (group as Group & { status?: string })?.status;
@@ -261,63 +271,13 @@ export default function GroupDetailPage() {
 
                 <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                   {group.members && group.members.length > 0 ? (
-                    <table className="min-w-full divide-y divide-slate-200">
-                      <thead className="bg-slate-50">
-                        <tr>
-                          <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                            Usuario
-                          </th>
-                          <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                            Email
-                          </th>
-                          <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                            Rol
-                          </th>
-                          <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                            Acción
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
-                        {group.members.map((member) => {
-                          const displayName = member.user?.name || 'Usuario';
-                          const displayEmail = member.user?.email || 'email@desconocido';
-                          const getAvatarLabel = (name: string) =>
-                            name
-                              .split(' ')
-                              .map((part) => part[0]?.toUpperCase())
-                              .slice(0, 2)
-                              .join('');
-
-                          return (
-                            <tr key={member.userId} className="transition hover:bg-slate-50">
-                              <td className="whitespace-nowrap px-5 py-4">
-                                <div className="flex items-center gap-3">
-                                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700">
-                                    {getAvatarLabel(displayName)}
-                                  </span>
-                                  <div>
-                                    <p className="text-sm font-semibold text-slate-900">{displayName}</p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500">{displayEmail}</td>
-                              <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500 capitalize">{member.role || 'Sin rol'}</td>
-                              <td className="whitespace-nowrap px-5 py-4 text-right">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleRemoveMember(member)}
-                                  disabled={actionLoading}
-                                >
-                                  Quitar
-                                </Button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                    <GroupMembersTable
+                      members={mappedMembers}
+                      onRemove={(id) => {
+                        const member = group.members?.find((m) => m.userId === id);
+                        if (member) handleRemoveMember(member);
+                      }}
+                    />
                   ) : (
                     <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
                       Aún no hay miembros agregados a este grupo.
