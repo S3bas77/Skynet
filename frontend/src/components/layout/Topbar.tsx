@@ -34,9 +34,6 @@ export const Topbar: FC<TopbarProps> = ({ title, subtitle, actions }) => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="rounded-xl">🔍</Button>
-            <Button variant="ghost" size="sm" className="rounded-xl">🔔</Button>
-            <Button variant="ghost" size="sm" className="rounded-xl">🔄</Button>
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm">
               {avatarLetters(user?.name ?? 'US')}
             </div>
