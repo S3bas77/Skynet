@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
-import { minLength } from '../../helpers/validators';
 import groupService, { type GroupMember } from '../../services/group.service';
 import { getUsers } from '../../services/user.service';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
+import { GroupForm } from '../../components/groups/GroupForm';
 import type { User } from '../../types/user';
 
 interface GroupFormValues {
@@ -29,21 +28,9 @@ export default function GroupFormPage() {
   const [memberSearchLoading, setMemberSearchLoading] = useState(false);
   const [memberSearchError, setMemberSearchError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    formState: { errors, isSubmitting },
-  } = useForm<GroupFormValues>({
-    defaultValues: {
-      name: '',
-      description: '',
-    },
-  });
-
-  const descriptionValue = watch('description') ?? '';
-  const descriptionCount = descriptionValue.length;
+  const [formInitialValues, setFormInitialValues] = useState<GroupFormValues>({ name: '', description: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [descriptionCount, setDescriptionCount] = useState(0);
 
   useEffect(() => {
     const loadGroup = async () => {
@@ -55,7 +42,8 @@ export default function GroupFormPage() {
         setMemberErrors([]);
 
         const group = await groupService.getGroupById(id);
-        reset({ name: group.name, description: group.description ?? '' });
+        setFormInitialValues({ name: group.name, description: group.description ?? '' });
+        setDescriptionCount((group.description ?? '').length);
         const members = group.members ?? [];
         setSelectedMembers(members);
         setOriginalMembers(members);
@@ -67,7 +55,7 @@ export default function GroupFormPage() {
     };
 
     loadGroup();
-  }, [id, reset]);
+  }, [id]);
 
   useEffect(() => {
     if (memberSearchTerm.trim().length < 3) {
@@ -131,82 +119,61 @@ export default function GroupFormPage() {
     setSelectedMembers(selectedMembers.filter((m) => m.userId !== userId));
   };
 
-  const onSubmit: SubmitHandler<GroupFormValues> = async (data) => {
+  const handleGroupFormSubmit = async (data: GroupFormValues) => {
     try {
       setSubmitError(null);
       setMemberErrors([]);
-      console.log('Creating/updating group...');
+      setIsSubmitting(true);
 
       let groupId: string;
 
       if (isEditMode && id) {
-        console.log('Editing group:', id);
         await groupService.updateGroup(id, data);
         groupId = id;
       } else {
-        console.log('Creating new group...');
         const createdGroup = await groupService.createGroup(data);
         groupId = createdGroup.id;
-        console.log('Group created with ID:', groupId);
       }
 
       // Handle member additions and removals
       if (selectedMembers.length > 0 || originalMembers.length > 0) {
-        console.log('Managing members...', {
-          selected: selectedMembers.map(m => m.userId),
-          original: originalMembers.map(m => m.userId),
-        });
+        const selectedUserIds = new Set(selectedMembers.map((m) => m.userId));
+        const originalUserIds = new Set(originalMembers.map((m) => m.userId));
 
-        const selectedUserIds = new Set(selectedMembers.map(m => m.userId));
-        const originalUserIds = new Set(originalMembers.map(m => m.userId));
-
-        // Find members to add (in selected but not in original)
-        const membersToAdd = selectedMembers.filter(m => !originalUserIds.has(m.userId));
-
-        // Find members to remove (in original but not in selected)
-        const membersToRemove = originalMembers.filter(m => !selectedUserIds.has(m.userId));
+        const membersToAdd = selectedMembers.filter((m) => !originalUserIds.has(m.userId));
+        const membersToRemove = originalMembers.filter((m) => !selectedUserIds.has(m.userId));
 
         const errors: string[] = [];
 
-        // Add new members in parallel
         if (membersToAdd.length > 0) {
-          console.log('Adding members:', membersToAdd.map(m => m.userId));
-          const addPromises = membersToAdd.map(member =>
-            groupService
-              .addMember(groupId, { userId: member.userId })
-              .catch(err => {
-                const memberName = member.user?.name || 'Usuario desconocido';
-                const msg = `No se pudo agregar a ${memberName}: ${err?.message || 'error desconocido'}`;
-                console.error(msg, err);
-                errors.push(msg);
-              })
+          const addPromises = membersToAdd.map((member) =>
+            groupService.addMember(groupId, { userId: member.userId }).catch((err) => {
+              const memberName = member.user?.name || 'Usuario desconocido';
+              const msg = `No se pudo agregar a ${memberName}: ${err?.message || 'error desconocido'}`;
+              console.error(msg, err);
+              errors.push(msg);
+            })
           );
           await Promise.all(addPromises);
         }
 
-        // Remove members in parallel
         if (membersToRemove.length > 0) {
-          console.log('Removing members:', membersToRemove.map(m => m.userId));
-          const removePromises = membersToRemove.map(member =>
-            groupService
-              .removeMember(groupId, member.userId)
-              .catch(err => {
-                const memberName = member.user?.name || 'Usuario desconocido';
-                const msg = `No se pudo remover a ${memberName}: ${err?.message || 'error desconocido'}`;
-                console.error(msg, err);
-                errors.push(msg);
-              })
+          const removePromises = membersToRemove.map((member) =>
+            groupService.removeMember(groupId, member.userId).catch((err) => {
+              const memberName = member.user?.name || 'Usuario desconocido';
+              const msg = `No se pudo remover a ${memberName}: ${err?.message || 'error desconocido'}`;
+              console.error(msg, err);
+              errors.push(msg);
+            })
           );
           await Promise.all(removePromises);
         }
 
         if (errors.length > 0) {
           setMemberErrors(errors);
-          console.warn('Member operation errors:', errors);
         }
       }
 
-      console.log('Group saved successfully. Navigating...');
       navigate('/groups');
     } catch (error: unknown) {
       const backendMessage =
@@ -218,6 +185,8 @@ export default function GroupFormPage() {
 
       console.error('Submit error:', error);
       setSubmitError(backendMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -292,61 +261,14 @@ export default function GroupFormPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <div>
-                    <label htmlFor="name" className="mb-2 block text-sm font-medium text-slate-700">
-                      Nombre del grupo
-                    </label>
-                    <input
-                      id="name"
-                      type="text"
-                      placeholder="Ej: Administradores"
-                      className={`w-full rounded-3xl border px-4 py-3 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-sky-100 ${
-                        errors.name ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-sky-500'
-                      }`}
-                      {...register('name', {
-                        required: 'El nombre es obligatorio.',
-                        validate: (value) =>
-                          minLength(value.trim(), 3) || 'El nombre debe tener al menos 3 caracteres.',
-                      })}
-                    />
-                    {errors.name && <p className="mt-2 text-sm text-rose-600">{errors.name.message}</p>}
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-slate-50 p-4">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">Longitud de descripción</p>
-                      <p className="mt-2 text-sm text-slate-500">{descriptionCount} de 500 caracteres</p>
-                    </div>
-                    <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className="h-full rounded-full bg-sky-500 transition-all duration-200"
-                        style={{ width: `${Math.min(100, (descriptionCount / 500) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="description" className="mb-2 block text-sm font-medium text-slate-700">
-                    Descripción
-                  </label>
-                  <textarea
-                    id="description"
-                    rows={6}
-                    placeholder="Describe brevemente el propósito del grupo"
-                    maxLength={500}
-                    className={`w-full rounded-3xl border px-4 py-3 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-sky-100 resize-none ${
-                      errors.description ? 'border-rose-400 focus:border-rose-500' : 'border-slate-300 focus:border-sky-500'
-                    }`}
-                    {...register('description')}
-                  />
-                  <div className="mt-2 flex items-center justify-between text-sm text-slate-500">
-                    <span>Opcional. Máximo 500 caracteres.</span>
-                    <span>{descriptionCount}/500</span>
-                  </div>
-                </div>
+              <div className="space-y-6">
+                <GroupForm
+                  mode={isEditMode ? 'edit' : 'create'}
+                  initialValues={formInitialValues}
+                  onSubmit={handleGroupFormSubmit}
+                  isLoading={isSubmitting}
+                  onChange={(vals) => setDescriptionCount(vals.description?.length ?? 0)}
+                />
 
                 <div className="border-t border-slate-200 pt-6">
                   <div className="mb-6">
@@ -461,20 +383,11 @@ export default function GroupFormPage() {
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="md"
-                    className="flex-1"
-                    isLoading={isSubmitting}
-                  >
-                    {isSubmitting ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Crear grupo'}
-                  </Button>
                   <Button type="button" variant="secondary" size="md" className="flex-1" onClick={() => navigate('/groups')}>
                     Cancelar
                   </Button>
                 </div>
-              </form>
+              </div>
             </div>
           </Card>
         )}

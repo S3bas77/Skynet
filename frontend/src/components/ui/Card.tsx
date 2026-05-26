@@ -9,6 +9,7 @@ interface CardProps {
   border?: boolean;
   rounded?: boolean;
   className?: string;
+  onClick?: () => void;
   /** Renders the card as a specific HTML element */
   as?: keyof JSX.IntrinsicElements;
 }
@@ -27,10 +28,12 @@ export const Card: React.FC<CardProps> = ({
   border = true,
   rounded = true,
   className = "",
+  onClick,
   as: Tag = "div",
 }) => {
   return (
     <Tag
+      onClick={onClick}
       className={[
         "bg-white",
         rounded ? "rounded-xl" : "",
